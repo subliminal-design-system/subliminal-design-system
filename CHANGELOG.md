@@ -191,6 +191,13 @@ reduced-motion handling.
 
 ### Fixed
 
+#### Button works as a Tooltip or Popover trigger
+- `Button` dropped every prop it didn't declare, so a library Button wrapped in `Tooltip` or used
+  as a `Popover` trigger never got their hover, focus and ARIA props, and the popup never opened.
+  Button now passes any other native `<button>` attribute or handler (`onMouseEnter`, `onFocus`,
+  `aria-*`, `data-*`, `form`, ...) through to the `<button>`. Its own `type`, `className`,
+  `disabled` and `aria-label` handling is unchanged.
+
 #### Popups render on the server
 - Tooltip, Popover, Combobox, DatePicker and TimePicker read `document.body` while rendering, to
   find where their popup would go. On a server there is no `document`, so they threw "document is

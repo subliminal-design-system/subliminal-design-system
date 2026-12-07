@@ -169,3 +169,36 @@ describe('Button', () => {
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Button native props', () => {
+  it('passes native attributes and handlers to the <button>', async () => {
+    const onMouseEnter = vi.fn();
+    const onFocus = vi.fn();
+    render(
+      <Button
+        label="Save"
+        form="profile"
+        data-testid="save"
+        aria-describedby="hint"
+        onMouseEnter={onMouseEnter}
+        onFocus={onFocus}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button).toHaveAttribute('form', 'profile');
+    expect(button).toHaveAttribute('data-testid', 'save');
+    expect(button).toHaveAttribute('aria-describedby', 'hint');
+    await userEvent.hover(button);
+    expect(onMouseEnter).toHaveBeenCalledTimes(1);
+    button.focus();
+    expect(onFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps its own type, class and disabled state over passed-through props', () => {
+    render(<Button label="Go" type="submit" className="extra" disabled />);
+    const button = screen.getByRole('button', { name: 'Go' });
+    expect(button).toHaveAttribute('type', 'submit');
+    expect(button).toHaveClass('sds-button', 'extra');
+    expect(button).toBeDisabled();
+  });
+});

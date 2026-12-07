@@ -1,5 +1,6 @@
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { Button } from '../../Actions/Button/Button';
 import { Tooltip } from './Tooltip';
 
 vi.mock('@floating-ui/dom', () => ({
@@ -303,5 +304,21 @@ describe('Tooltip', () => {
     fireEvent.keyDown(document.body, { key: 'Escape' });
     act(() => vi.advanceTimersByTime(500));
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+});
+
+describe('Tooltip with a library Button', () => {
+  it('opens on hover and describes the Button', async () => {
+    render(
+      <Tooltip content="Save document" delay={0}>
+        <Button label="Save" />
+      </Tooltip>,
+    );
+    fireEvent.mouseEnter(trigger());
+    act(() => vi.advanceTimersByTime(0));
+    await act(async () => {});
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveTextContent('Save document');
+    expect(trigger()).toHaveAttribute('aria-describedby', tooltip.id);
   });
 });
