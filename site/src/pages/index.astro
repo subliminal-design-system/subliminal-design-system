@@ -1,28 +1,35 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Button } from '@subliminal-ds/react';
+import ComponentMosaic from '../components/ComponentMosaic';
+import { Tag } from '@subliminal-ds/react';
+import '../styles/home.css';
+
+const repoUrl = 'https://github.com/subliminal-design-system/subliminal-design-system';
 ---
 
-<Layout title="Subliminal Design System">
-  <div class="scaffold-placeholder">
-    <h1 class="sds-text--title-large">Site scaffold</h1>
-    <p class="sds-text--content-medium">
-      This is Phase 3.0 — the Astro app boots, shares tokens/typography with
-      <code>design-system</code> via the npm workspace, and the header's light/dark mode toggle
-      uses the real <code>ModeProvider</code>. The actual landing page is Phase 3.2.
+<Layout
+  title="Subliminal Design System"
+  description="Subliminal Design System: a design-first, MIT-licensed React library built on intuitive, cascading design tokens."
+>
+  <section class="home-hero" aria-labelledby="home-title">
+    <Tag label="Coming soon" size="large" />
+    <h1 id="home-title" class="home-hero__title sds-text--title-huge">
+      Theme better with a design-first token library
+    </h1>
+    <p class="home-hero__subtitle sds-text--content-large">
+      Subliminal Design System gives you more flexibility to create the brand you need out of the box
+      through intuitive, cascading design tokens.
     </p>
-    <Button label="Real SDS Button, rendered live" variant="primary" fillStyle="filled" client:load />
-  </div>
-</Layout>
+    <!-- A link styled as SDS's large secondary filled Button: it navigates, so it's an <a>. -->
+    <a
+      class="home-hero__cta sds-button sds-button--large sds-button--secondary-filled sds-text--interactive-large"
+      href={repoUrl}
+    >
+      <span class="sds-button__label">View on GitHub</span>
+    </a>
+  </section>
 
-<style>
-  .scaffold-placeholder {
-    max-width: 640px;
-    margin: 64px auto;
-    padding: 0 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-</style>
+  <section class="home-mosaic" aria-label="Component examples">
+    <ComponentMosaic client:load />
+  </section>
+</Layout>

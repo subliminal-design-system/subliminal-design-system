@@ -1,0 +1,129 @@
+/* Homepage: the hero, and the mosaic of live components below it. */
+
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 5rem var(--sds-viewport-x-padding) 3.5rem;
+  text-align: center;
+}
+
+.home-hero__title,
+.home-hero__subtitle {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.home-hero__subtitle {
+  max-width: 40rem;
+  color: var(--sds-neutral-content-secondary);
+}
+
+.home-hero__cta {
+  margin-top: 0.5rem;
+  text-decoration: none;
+}
+
+/* ─── Mosaic ──────────────────────────────────────────────────────────────────
+   Three columns of tiles in different heights, the outer two set lower than the middle one, so
+   the tiles stagger instead of lining up in rows. One column on narrow screens. */
+
+.home-mosaic {
+  padding: 0 var(--sds-viewport-x-padding) 6rem;
+}
+
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem;
+  max-width: 68rem;
+  margin: 0 auto;
+}
+
+.mosaic__column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 3rem;
+}
+
+.mosaic__column--raised {
+  margin-top: 0;
+}
+
+.mosaic__column--lowered {
+  margin-top: 5.5rem;
+}
+
+.mosaic__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--sds-neutral-stroke-default);
+  border-radius: var(--sds-radius-cards-small);
+  background: var(--sds-neutral-background-default);
+}
+
+/* The notification is a surface of its own, so its tile drops the padding around it. */
+.mosaic__tile:has(> .sds-notification:only-child) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.mosaic__tile > .sds-button {
+  align-self: stretch;
+}
+
+.mosaic__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mosaic__eyebrow {
+  margin: 0;
+  color: var(--sds-neutral-content-primary);
+}
+
+.mosaic__copy {
+  margin: 1rem 0 0;
+  color: var(--sds-neutral-content-secondary);
+}
+
+@media (max-width: 64rem) {
+  .mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Two columns: the third column's tiles join the first two. */
+  .mosaic__column--lowered {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .home-hero {
+    padding-top: 3rem;
+  }
+
+  .mosaic,
+  .mosaic__column--lowered {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mosaic__column {
+    margin-top: 0;
+  }
+}
