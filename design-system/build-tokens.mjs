@@ -644,7 +644,7 @@ if (zipExtractDir) rmSync(zipExtractDir, { recursive: true, force: true });
 {
   const s = colorLayer.summary;
   console.log(
-    `✓ colour layer — ${s.brandColors} Brand colours, ${s.brandComponentColors} Brand component colours, ${s.brandOpacities} Brand opacities; ` +
+    `✓ colour layer — ${s.brandColors} Brand colours, ${s.brandComponentColors} Brand component colours, ${s.brandComponentOpacities} component opacities (${s.componentDefaults} component defaults), ${s.brandOpacities} Brand opacities; ` +
       `${s.composed} composed (${s.composedOnBrandOpacity} on a Brand opacity) + ${s.aliases} aliased intent colours` +
       `${s.fixed ? `, ${s.fixed} fixed to Globals` : ''}, ${s.numbers} numbers` +
       `${s.skippedBooleans ? ` (${s.skippedBooleans} boolean flag not emitted)` : ''}`,

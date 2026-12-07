@@ -2,8 +2,6 @@ import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
 import './ButtonGroup.css';
 
 export type ButtonGroupSelectionMode = 'single' | 'multiple';
-/** @deprecated Use `ButtonGroupSelectionMode`. */
-export type ButtonGroupMode = 'single' | 'multi';
 export type ButtonGroupSize = 'xsmall' | 'small' | 'medium';
 
 export interface ButtonGroupItem {
@@ -18,8 +16,6 @@ export interface ButtonGroupProps {
   items: ButtonGroupItem[];
   /** Whether one or several items can be selected at once. @default 'single' */
   selectionMode?: ButtonGroupSelectionMode;
-  /** @deprecated Use `selectionMode` (`'multi'` becomes `'multiple'`). */
-  mode?: ButtonGroupMode;
   size?: ButtonGroupSize;
   value?: string[];
   defaultValue?: string[];
@@ -37,7 +33,6 @@ const sizeTypographyClass: Record<ButtonGroupSize, string> = {
 export function ButtonGroup({
   items,
   selectionMode,
-  mode,
   size = 'small',
   value: controlledValue,
   defaultValue = [],
@@ -45,7 +40,7 @@ export function ButtonGroup({
   className,
   'aria-label': ariaLabel,
 }: ButtonGroupProps) {
-  const isSingle = (selectionMode ?? (mode === 'multi' ? 'multiple' : 'single')) === 'single';
+  const isSingle = (selectionMode ?? 'single') === 'single';
   const [internalValue, setInternalValue] = useState<string[]>(defaultValue);
   const selected = controlledValue ?? internalValue;
 

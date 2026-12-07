@@ -29,7 +29,6 @@ const meta: Meta<typeof ToggleIndicator> = {
       description: 'Inverts the color scheme for image/media backgrounds.',
       table: { defaultValue: { summary: 'false' } },
     },
-    onMedia: { table: { disable: true } },
     disabled: {
       control: 'boolean',
       table: { defaultValue: { summary: 'false' } },

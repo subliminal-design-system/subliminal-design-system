@@ -70,6 +70,23 @@ reduced-motion handling.
 
 ### Changed
 
+#### Component tokens: overrides when linked, defaults when not
+- A component token linked to a core Brand token in Figma is an optional override: never declared,
+  it falls back to the core token, so the component follows SDS's mapping out of the box. A
+  component token with its own value in Figma is the component's default, declared with that value.
+- Component opacities are new: Brand `Component/<Name>/Opacity/*` becomes
+  `--sds-brand-component-<name>-opacity-*` (also in `brandTokens.component`). Table's background,
+  divider, header text and subtle sort icon take theirs from Brand `Opacity/*`, so they're unset
+  overrides; SideNav's border opacity is its own 15%, declared as
+  `--sds-brand-component-sidebar-opacity-border: 15%`.
+- The colour and opacity of a component token are now separate. Before, setting
+  `--sds-brand-component-table-light-divider` replaced the divider's whole colour, opacity included;
+  now it replaces only the colour, and `--sds-brand-component-table-opacity-divider` the opacity.
+- A literal Brand component colour is now allowed, as that component's declared default. It used to
+  fail the build.
+- No colour changes at the default values: all 19 SideNav and Table colours resolve exactly as
+  before.
+
 #### Package name: `@subliminal-ds/react`
 - The package is published as `@subliminal-ds/react` instead of `subliminal-design-system`. Import
   components from `@subliminal-ds/react` and the CSS from `@subliminal-ds/react/tokens.css`,
@@ -173,7 +190,37 @@ reduced-motion handling.
   taking snapshots. A lockfile change otherwise forces a full rebuild of every story in both modes.
 - TurboSnap (`onlyChanged`) is now set in the workflow as well as `chromatic.config.json`.
 
+### Removed
+
+#### Deprecated prop aliases
+- Every prop name that was renamed and kept as a `@deprecated` alias is removed before the first
+  published version, so the package starts with one name per prop. Use the new names from the
+  "One name per prop across components" table under Deprecated below: for example `isStatic`
+  (not `propStatic` or `onMedia`), `onChange` and `message` on CheckboxGroup and RadioGroup,
+  `dismissible`, `status` on Tag and StatusLight, `selectionMode` on ButtonGroup, `value` and
+  `defaultValue` on Pagination, and `showTooltip` on Button.
+- The old values go too: Tag's `fillStyle="solid" | "outline"` (use `"filled" | "hollow"`),
+  StatusLight's `'informative'` (use `'informational'`) and Tooltip's `side="left" | "right"` (use
+  `"start" | "end"`).
+- The deprecated type aliases `TagType`, `StatusLightVariant`, `ButtonGroupMode` and
+  `CheckboxSelection` are removed. Use `TagStatus`, `StatusLightStatus` and
+  `ButtonGroupSelectionMode`; CheckboxIndicator takes `checked` and `indeterminate`.
+
 ### Fixed
+
+#### Button works as a Tooltip or Popover trigger
+- `Button` dropped every prop it didn't declare, so a library Button wrapped in `Tooltip` or used
+  as a `Popover` trigger never got their hover, focus and ARIA props, and the popup never opened.
+  Button now passes any other native `<button>` attribute or handler (`onMouseEnter`, `onFocus`,
+  `aria-*`, `data-*`, `form`, ...) through to the `<button>`. Its own `type`, `className`,
+  `disabled` and `aria-label` handling is unchanged.
+
+#### Popups render on the server
+- Tooltip, Popover, Combobox, DatePicker and TimePicker read `document.body` while rendering, to
+  find where their popup would go. On a server there is no `document`, so they threw "document is
+  not defined" and a Next.js production build failed to prerender any page that used them. They now
+  wait for the browser before choosing a container. A new test server-renders them, along with
+  Modal, Drawer, ToastProvider and ModeProvider, without a `document`.
 
 #### Avatar: small initials use the design system's font
 - Small `Avatar` initials had no typography class, so they inherited the host page's font (Times
@@ -358,7 +405,7 @@ The last five stories that skipped the CI axe check ('todo') now run it, and pas
 ### Deprecated
 
 #### One name per prop across components
-The old names still work and are marked `@deprecated`; they will be removed in a later release.
+The old names were marked `@deprecated` at first, then removed before the first published version (see "Removed: deprecated prop aliases" at the top).
 
 | Component | Old | New |
 |---|---|---|

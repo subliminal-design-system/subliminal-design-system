@@ -342,6 +342,7 @@ export function Popover({
     <>
       {trigger}
       {mounted &&
+        portalTarget &&
         createPortal(
           <div
             ref={popupRef}

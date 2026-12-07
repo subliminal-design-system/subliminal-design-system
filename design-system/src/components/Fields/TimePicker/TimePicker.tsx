@@ -570,6 +570,7 @@ export function TimePicker({
 
       {/* ── Popover (portal-rendered) ─────────────────────────────────────── */}
       {isOpen &&
+        portalTarget &&
         createPortal(
           <>
             {/* Transparent backdrop — captures all outside taps/clicks */}

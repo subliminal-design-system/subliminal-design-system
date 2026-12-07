@@ -19,8 +19,6 @@ const meta: Meta<typeof RadioIndicator> = {
       description: 'Whether the radio is checked.',
       table: { defaultValue: { summary: 'false' } },
     },
-    selected: { table: { disable: true } },
-    onMedia: { table: { disable: true } },
     size: {
       control: 'select',
       options: ['large', 'medium'],

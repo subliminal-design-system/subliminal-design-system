@@ -10,7 +10,7 @@ function Anchored() {
   return (
     <>
       <button ref={anchorRef}>Anchor</button>
-      {createPortal(<div role="status">Popup</div>, container)}
+      {container && createPortal(<div role="status">Popup</div>, container)}
     </>
   );
 }

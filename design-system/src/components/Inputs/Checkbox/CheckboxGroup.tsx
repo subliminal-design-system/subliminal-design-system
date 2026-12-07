@@ -52,8 +52,6 @@ export interface CheckboxGroupProps {
   defaultValue?: string[];
   /** Called with the updated value array whenever any item is toggled */
   onChange?: (value: string[]) => void;
-  /** @deprecated Use `onChange`. */
-  onValueChange?: (value: string[]) => void;
   /** Disables all CheckboxItems in the group */
   disabled?: boolean;
   /**
@@ -66,8 +64,6 @@ export interface CheckboxGroupProps {
   error?: boolean;
   /** Validation message shown below the group label when `error` is true */
   message?: string;
-  /** @deprecated Use `message`. */
-  errorMessage?: string;
   /** Controls vertical gap between items. @default 'large' */
   size?: CheckboxGroupSize;
   /** Additional className forwarded to the root element */
@@ -90,18 +86,14 @@ export function CheckboxGroup({
   value: controlledValue,
   defaultValue = [],
   onChange,
-  onValueChange,
   disabled = false,
   allValues = [],
   error = false,
   message,
-  errorMessage,
   size = 'large',
   className,
 }: CheckboxGroupProps) {
   const labelId = useId();
-  const handleChange = onChange ?? onValueChange;
-  const resolvedMessage = message ?? errorMessage;
 
   const isControlled = controlledValue !== undefined;
   const [internalValue, setInternalValue] = useState<string[]>(defaultValue);
@@ -112,13 +104,13 @@ export function CheckboxGroup({
       ? [...resolvedValue, itemValue]
       : resolvedValue.filter((v) => v !== itemValue);
     if (!isControlled) setInternalValue(next);
-    handleChange?.(next);
+    onChange?.(next);
   };
 
   const onAllChange = (checked: boolean) => {
     const next = checked ? [...allValues] : [];
     if (!isControlled) setInternalValue(next);
-    handleChange?.(next);
+    onChange?.(next);
   };
 
   const rootClasses = [
@@ -148,12 +140,12 @@ export function CheckboxGroup({
           </div>
         )}
 
-        {error && resolvedMessage && (
+        {error && message && (
           <div className="sds-checkbox-group__error-message sds-text--content-small" role="alert">
             <span className="sds-checkbox-group__error-icon" aria-hidden="true">
               <ErrorIcon size={16} />
             </span>
-            <span>{resolvedMessage}</span>
+            <span>{message}</span>
           </div>
         )}
 

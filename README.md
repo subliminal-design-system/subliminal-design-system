@@ -44,8 +44,12 @@ changing one Brand colour restyles every state built on it, with no rebuild.
   typography values — with a name you choose. Override them on `:root`, or on any element with
   `data-sds-theme="<name>"` to theme just that section.
 - A theme can also restyle one component without touching the palette, through its Brand component
-  hooks: `--sds-brand-component-<name>-<light|dark>-*` (e.g.
-  `--sds-brand-component-sidebar-dark-background`). They're unset by default and follow the palette.
+  variables: `--sds-brand-component-<name>-<light|dark>-*` for colours (e.g.
+  `--sds-brand-component-sidebar-dark-background`) and `--sds-brand-component-<name>-opacity-*` for
+  opacities. Those linked to a core Brand token in Figma are optional overrides, unset by default, so
+  the component follows the palette. Those with their own value in Figma (like
+  `--sds-brand-component-sidebar-opacity-border`, or the `--sds-component-<name>-size-*` sizes) are
+  declared as the component's defaults.
 - A **mode** is a fixed axis every theme supports: light/dark. Set it with `data-sds-mode="light|dark"`
   on any element, or with `ModeProvider` (which toggles `.dark` on `<html>`).
 

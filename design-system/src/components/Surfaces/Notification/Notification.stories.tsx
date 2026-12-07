@@ -18,7 +18,6 @@ const meta: Meta<typeof Notification> = {
     ],
   },
   argTypes: {
-    dismissable: { table: { disable: true } },
     status: {
       control: { type: 'select' },
       options: ['informational', 'success', 'warning', 'error'],
