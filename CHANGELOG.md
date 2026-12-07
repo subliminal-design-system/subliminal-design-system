@@ -222,6 +222,12 @@ reduced-motion handling.
   wait for the browser before choosing a container. A new test server-renders them, along with
   Modal, Drawer, ToastProvider and ModeProvider, without a `document`.
 
+#### Avatar: small initials use the design system's font
+- Small `Avatar` initials had no typography class, so they inherited the host page's font (Times
+  New Roman on an unstyled page). They now take `sds-text--interactive-small` like medium, with the
+  size set by `--sds-typography-font-size-subtitle-xsmall`.
+- Visual change: small initials grow from 11px to 0.75rem (12px).
+
 #### ModeProvider: no hydration mismatch with server rendering
 - `ModeProvider` read `localStorage` and `prefers-color-scheme` during its first render. A server
   has neither, so it rendered light while a browser in dark mode rendered dark, and React threw a

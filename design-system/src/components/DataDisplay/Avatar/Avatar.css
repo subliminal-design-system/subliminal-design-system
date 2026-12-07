@@ -5,7 +5,8 @@
  *         --sds-neutral-content-static-primary,
  *         --sds-accents-gradient-primary-start, --sds-accents-gradient-primary-end,
  *         --sds-radius-round
- * Typography: sds-text--interactive-small (medium), sds-text--interactive-medium (large)
+ * Typography: sds-text--interactive-small (small, medium), sds-text--interactive-medium (large)
+ *             small overrides the size with --sds-typography-font-size-subtitle-xsmall (0.75rem)
  *
  * Structure:
  *   .sds-avatar              → circular root (role="img")
@@ -86,7 +87,7 @@
 }
 
 .sds-avatar--small .sds-avatar__initials {
-  font-size: 11px;
+  font-size: var(--sds-typography-font-size-subtitle-xsmall);
 }
 
 /* ─── Icon fallback ──────────────────────────────────────────────────────────── */
