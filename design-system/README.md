@@ -83,7 +83,7 @@ import 'react-flagpack/dist/style.css';
 ## Docs
 
 Component docs, Storybook and the token pipeline are in the
-[GitHub repository](https://github.com/dylanparks/subliminal-design-system).
+[GitHub repository](https://github.com/subliminal-design-system/subliminal-design-system).
 
 ## License
 

@@ -6,12 +6,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dylanparks/subliminal-design-system.git",
+    "url": "git+https://github.com/subliminal-design-system/subliminal-design-system.git",
     "directory": "design-system"
   },
-  "homepage": "https://github.com/dylanparks/subliminal-design-system#readme",
+  "homepage": "https://github.com/subliminal-design-system/subliminal-design-system#readme",
   "bugs": {
-    "url": "https://github.com/dylanparks/subliminal-design-system/issues"
+    "url": "https://github.com/subliminal-design-system/subliminal-design-system/issues"
   },
   "keywords": [
     "design-system",
