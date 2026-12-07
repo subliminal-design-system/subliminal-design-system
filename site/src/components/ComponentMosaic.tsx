@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   Accordion,
   AccordionItem,
@@ -428,9 +428,32 @@ function EdgeTiles() {
   );
 }
 
+/**
+ * Below this width home.css scales the whole mosaic down to a preview. Keep the two in step.
+ */
+const COMPACT_QUERY = '(max-width: 76rem)';
+
+function subscribeCompact(onChange: () => void) {
+  const query = window.matchMedia(COMPACT_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/** Whether the mosaic is scaled down. False on the server and in the first render. */
+function useCompact() {
+  return useSyncExternalStore(
+    subscribeCompact,
+    () => window.matchMedia(COMPACT_QUERY).matches,
+    () => false,
+  );
+}
+
 export default function ComponentMosaic() {
+  // Scaled down, the tiles are too small to use and partly off-screen, so the mosaic becomes a
+  // picture: out of the tab order and hidden from assistive tech, like the edge tiles.
+  const compact = useCompact();
   return (
-    <div className="mosaic">
+    <div className="mosaic" inert={compact} aria-hidden={compact || undefined}>
       <Published />
       <SignIn />
       <Rating />

@@ -441,43 +441,45 @@
   grid-row: 3 / span 2;
 }
 
-/* Below 76rem the live tiles no longer fit side by side: show only them, two to a row, fitted to the screen with no fade. */
+/* Below 76rem the live tiles no longer fit side by side, so the whole composition is scaled down
+   instead of being rebuilt as a list: the mosaic stays a mosaic, and the page stays short. `zoom`
+   (unlike a transform) scales the layout box too, so the section shrinks with it. At these sizes
+   the mosaic is a picture of the system rather than something to use: ComponentMosaic makes it
+   inert. */
 @media (max-width: 76rem) {
-  .home-mosaic {
-    padding-inline: var(--sds-viewport-x-padding);
-  }
-
-  .home-mosaic::before,
-  .home-mosaic::after,
-  .mosaic__edge {
-    display: none;
-  }
-
   .mosaic {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: auto;
-    grid-auto-flow: dense;
-    align-items: start;
+    zoom: 0.8;
   }
-
-  .mosaic > [class*='mosaic__area--'] {
-    grid-column: auto;
-    grid-row: auto;
-  }
-
-  .mosaic > .mosaic__area--layers,
-  .mosaic > .mosaic__area--faq {
-    grid-column: 1 / -1;
-  }
-
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 60rem) {
+  .mosaic {
+    zoom: 0.65;
+  }
+}
+
+@media (max-width: 48rem) {
+  .mosaic {
+    zoom: 0.55;
+  }
+}
+
+@media (max-width: 36rem) {
   .home-hero {
     padding-top: 3rem;
   }
 
+  .home-mosaic {
+    padding-bottom: 3rem;
+  }
+
   .mosaic {
-    grid-template-columns: minmax(0, 1fr);
+    zoom: 0.45;
+  }
+}
+
+@media (max-width: 26rem) {
+  .mosaic {
+    zoom: 0.38;
   }
 }
