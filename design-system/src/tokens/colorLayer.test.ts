@@ -107,3 +107,105 @@ describe('colour layer: Brand opacities', () => {
     expect(() => buildColorLayer(dir)).toThrow(/isn't a Brand Opacity\/\* number/);
   });
 });
+
+// ─── Component tokens ─────────────────────────────────────────────────────────
+// A component token linked to a core Brand token is an optional override, never declared: unset,
+// it follows the core token. A literal value is the component's default, declared as is.
+
+type BrandValue = object;
+const ref = (name: string) => `{${name.split('/').join('.')}}`;
+
+function componentFixture({
+  light = { $type: 'color', $value: ref('Colors/Light/Primary') },
+  dark = { $type: 'color', $value: ref('Colors/Dark/Primary') },
+  opacity = { $type: 'number', $value: ref('Opacity/Interactive/Hover') },
+}: { light?: BrandValue; dark?: BrandValue; opacity?: BrandValue } = {}) {
+  write('Brand.Default.tokens.json', {
+    Colors: {
+      Light: { Primary: { $type: 'color', $value: color('#1A39DE') } },
+      Dark: { Primary: { $type: 'color', $value: color('#8296FF') } },
+    },
+    Opacity: { Interactive: { Hover: { $type: 'number', $value: 93 } } },
+    Component: {
+      Table: {
+        Colors: { Light: { Divider: light }, Dark: { Divider: dark } },
+        Opacity: { Divider: opacity },
+      },
+    },
+    $extensions: { 'com.figma.modeName': 'Default' },
+  });
+  const divider = (palette: 'Light' | 'Dark') => ({
+    Component: {
+      Table: {
+        Divider: {
+          $type: 'color',
+          $value: color('#1A39DE', 0.93),
+          $extensions: {
+            'com.figma.composedColor': {
+              colorArg: {
+                type: 'alias',
+                alias: alias(`Component/Table/Colors/${palette}/Divider`),
+              },
+              opacityArg: { type: 'alias', alias: alias('Component/Table/Opacity/Divider') },
+            },
+          },
+        },
+      },
+    },
+  });
+  write('Color mode.Lightmode.tokens.json', {
+    ...divider('Light'),
+    $extensions: { 'com.figma.modeName': 'Lightmode' },
+  });
+  write('Color mode.Darkmode.tokens.json', {
+    ...divider('Dark'),
+    $extensions: { 'com.figma.modeName': 'Darkmode' },
+  });
+}
+
+describe('colour layer: component tokens', () => {
+  it('leaves linked component colours and opacities unset, falling back to Brand', () => {
+    componentFixture();
+    const { css, brandComponentPaths } = buildColorLayer(dir);
+    expect(css).toContain(
+      'color-mix(in srgb, var(--sds-brand-component-table-light-divider, var(--sds-brand-light-primary)) ' +
+        'var(--sds-mix-component-table-divider, var(--sds-brand-component-table-opacity-divider, var(--sds-opacity-interactive-hover))), transparent)',
+    );
+    expect(css).not.toMatch(/--sds-brand-component-table-[a-z-]+:/);
+    expect(brandComponentPaths).toEqual(
+      expect.arrayContaining([
+        ['component', 'table', 'light', 'divider'],
+        ['component', 'table', 'dark', 'divider'],
+        ['component', 'table', 'opacity', 'divider'],
+      ]),
+    );
+  });
+
+  it('declares a literal component opacity as the default', () => {
+    componentFixture({ opacity: { $type: 'number', $value: 15 } });
+    const { css, summary } = buildColorLayer(dir);
+    expect(css).toContain('--sds-brand-component-table-opacity-divider: 15%;');
+    expect(css).toContain(
+      'var(--sds-mix-component-table-divider, var(--sds-brand-component-table-opacity-divider))',
+    );
+    expect(summary.componentDefaults).toBe(1);
+  });
+
+  it('declares a literal component colour as the default', () => {
+    componentFixture({ light: { $type: 'color', $value: color('#FF0000') } });
+    const { css } = buildColorLayer(dir);
+    expect(css).toContain('--sds-brand-component-table-light-divider: #ff0000;');
+    expect(css).toContain(
+      'color-mix(in srgb, var(--sds-brand-component-table-light-divider) var(--sds-mix-component-table-divider',
+    );
+    // The dark palette's colour is still linked, so it stays an unset override.
+    expect(css).toContain(
+      'var(--sds-brand-component-table-dark-divider, var(--sds-brand-dark-primary))',
+    );
+  });
+
+  it('fails on a component opacity linked to something other than a Brand opacity', () => {
+    componentFixture({ opacity: { $type: 'number', $value: ref('Colors/Light/Primary') } });
+    expect(() => buildColorLayer(dir)).toThrow(/isn't a Brand Opacity\/\* number/);
+  });
+});

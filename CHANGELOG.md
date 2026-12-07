@@ -70,6 +70,23 @@ reduced-motion handling.
 
 ### Changed
 
+#### Component tokens: overrides when linked, defaults when not
+- A component token linked to a core Brand token in Figma is an optional override: never declared,
+  it falls back to the core token, so the component follows SDS's mapping out of the box. A
+  component token with its own value in Figma is the component's default, declared with that value.
+- Component opacities are new: Brand `Component/<Name>/Opacity/*` becomes
+  `--sds-brand-component-<name>-opacity-*` (also in `brandTokens.component`). Table's background,
+  divider, header text and subtle sort icon take theirs from Brand `Opacity/*`, so they're unset
+  overrides; SideNav's border opacity is its own 15%, declared as
+  `--sds-brand-component-sidebar-opacity-border: 15%`.
+- The colour and opacity of a component token are now separate. Before, setting
+  `--sds-brand-component-table-light-divider` replaced the divider's whole colour, opacity included;
+  now it replaces only the colour, and `--sds-brand-component-table-opacity-divider` the opacity.
+- A literal Brand component colour is now allowed, as that component's declared default. It used to
+  fail the build.
+- No colour changes at the default values: all 19 SideNav and Table colours resolve exactly as
+  before.
+
 #### Package name: `@subliminal-ds/react`
 - The package is published as `@subliminal-ds/react` instead of `subliminal-design-system`. Import
   components from `@subliminal-ds/react` and the CSS from `@subliminal-ds/react/tokens.css`,
