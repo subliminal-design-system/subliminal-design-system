@@ -191,6 +191,13 @@ reduced-motion handling.
 
 ### Fixed
 
+#### Popups render on the server
+- Tooltip, Popover, Combobox, DatePicker and TimePicker read `document.body` while rendering, to
+  find where their popup would go. On a server there is no `document`, so they threw "document is
+  not defined" and a Next.js production build failed to prerender any page that used them. They now
+  wait for the browser before choosing a container. A new test server-renders them, along with
+  Modal, Drawer, ToastProvider and ModeProvider, without a `document`.
+
 #### ModeProvider: no hydration mismatch with server rendering
 - `ModeProvider` read `localStorage` and `prefers-color-scheme` during its first render. A server
   has neither, so it rendered light while a browser in dark mode rendered dark, and React threw a

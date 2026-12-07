@@ -437,6 +437,7 @@ export function Combobox({
 
       {/* ── Listbox dropdown (portal-rendered for z-index isolation) ──────── */}
       {isOpen &&
+        portalTarget &&
         createPortal(
           <div ref={popoverRef} className="sds-combobox__popover" style={listboxStyle}>
             <ScrollArea

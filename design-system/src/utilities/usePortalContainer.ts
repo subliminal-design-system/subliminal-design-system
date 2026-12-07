@@ -14,7 +14,8 @@ export const portalContainer = (anchor: Element | null | undefined): HTMLElement
  * A ref for a popup's anchor that also finds the popup's portal container.
  *
  * Returns a callback ref to put on the anchor (it keeps `ref` current too) and the container
- * to pass to `createPortal`.
+ * to pass to `createPortal`. The container is `null` during server rendering, where there is no
+ * `document`; popups only portal once they open in the browser.
  */
 export function usePortalContainer<T extends Element>(ref: RefObject<T | null>) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
@@ -28,7 +29,10 @@ export function usePortalContainer<T extends Element>(ref: RefObject<T | null>) 
     },
     [ref],
   );
-  return [anchorRef, container ?? document.body] as const;
+  return [
+    anchorRef,
+    container ?? (typeof document === 'undefined' ? null : document.body),
+  ] as const;
 }
 
 /** The open modal `<dialog>` drawn on top, if any (the last one in the document). */

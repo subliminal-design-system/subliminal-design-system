@@ -341,6 +341,7 @@ export function Tooltip({
     <>
       {trigger}
       {mounted &&
+        portalTarget &&
         createPortal(
           <div
             ref={popupRef}
