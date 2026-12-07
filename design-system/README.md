@@ -5,7 +5,7 @@ Accessible, themeable React components backed by a Figma-driven design token pip
 ## Install
 
 ```bash
-npm install subliminal-design-system
+npm install @subliminal-ds/react
 ```
 
 Requires React 19 (`react` and `react-dom` are peer dependencies). The package is ESM-only.
@@ -15,11 +15,11 @@ Requires React 19 (`react` and `react-dom` are peer dependencies). The package i
 Import the stylesheets once, at your app's entry point, then use the components:
 
 ```tsx
-import 'subliminal-design-system/tokens.css';      // --sds-* CSS variables (Brand + light/dark)
-import 'subliminal-design-system/typography.css';  // .sds-text--* type classes
-import 'subliminal-design-system/style.css';       // component styles
+import '@subliminal-ds/react/tokens.css';      // --sds-* CSS variables (Brand + light/dark)
+import '@subliminal-ds/react/typography.css';  // .sds-text--* type classes
+import '@subliminal-ds/react/style.css';       // component styles
 
-import { Button, TextField } from 'subliminal-design-system';
+import { Button, TextField } from '@subliminal-ds/react';
 
 export function SignIn() {
   return (
@@ -37,7 +37,7 @@ such as the Next.js App Router.
 ### Fonts
 
 The tokens use Manrope and Work Sans (both SIL OFL). The package doesn't load them: self-host them,
-or import `subliminal-design-system/fonts.css`, which loads them from Google Fonts (and so sends each
+or import `@subliminal-ds/react/fonts.css`, which loads them from Google Fonts (and so sends each
 visitor's IP address to Google). Without either, text uses the fallback font.
 
 ### Light and dark mode
@@ -46,7 +46,7 @@ Set `data-sds-mode="light"` or `"dark"` on any element, or wrap your app in `Mod
 follows the system setting and remembers the user's choice:
 
 ```tsx
-import { ModeProvider, useMode } from 'subliminal-design-system';
+import { ModeProvider, useMode } from '@subliminal-ds/react';
 ```
 
 ### Themes

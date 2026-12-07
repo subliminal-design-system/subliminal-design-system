@@ -1,5 +1,5 @@
 {
-  "name": "subliminal-design-system",
+  "name": "@subliminal-ds/react",
   "version": "0.1.0",
   "type": "module",
   "description": "Accessible, themeable React components backed by a Figma-driven design token pipeline.",

@@ -1,4 +1,4 @@
-import { ModeProvider, useMode, Button } from 'subliminal-design-system';
+import { ModeProvider, useMode, Button } from '@subliminal-ds/react';
 
 function ToggleButton() {
   const { resolvedMode, toggleMode } = useMode();
