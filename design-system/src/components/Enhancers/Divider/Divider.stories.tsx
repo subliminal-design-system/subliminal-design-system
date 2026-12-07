@@ -21,7 +21,6 @@ const meta: Meta<typeof Divider> = {
     },
   },
   argTypes: {
-    propStatic: { table: { disable: true } },
     orientation: {
       control: 'radio',
       options: ['horizontal', 'vertical'],

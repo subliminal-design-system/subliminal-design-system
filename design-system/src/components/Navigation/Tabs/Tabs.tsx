@@ -46,8 +46,6 @@ export interface TabsProps {
    * @default false
    */
   isStatic?: boolean;
-  /** @deprecated Use `isStatic`. */
-  propStatic?: boolean;
 }
 
 export interface TabListProps {
@@ -97,10 +95,8 @@ export function Tabs({
   onChange,
   children,
   className,
-  isStatic: isStaticProp,
-  propStatic,
+  isStatic = false,
 }: TabsProps) {
-  const isStatic = isStaticProp ?? propStatic ?? false;
   const instanceId = useId();
   const [internalValue, setInternalValue] = useState(defaultValue);
   const isControlled = controlledValue !== undefined;

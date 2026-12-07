@@ -20,8 +20,6 @@ export interface NotificationProps {
   layout?: NotificationLayout;
   /** Shows the dismiss (×) button. @default false */
   dismissible?: boolean;
-  /** @deprecated Use `dismissible`. */
-  dismissable?: boolean;
   onDismiss?: () => void;
   /** Up to 2 actions — first renders filled, second renders hollow. */
   actions?: [NotificationAction] | [NotificationAction, NotificationAction];
@@ -46,14 +44,12 @@ export function Notification({
   description,
   status = 'informational',
   layout = 'stacked',
-  dismissible: dismissibleProp,
-  dismissable,
+  dismissible = false,
   onDismiss,
   actions,
   className,
   id,
 }: NotificationProps) {
-  const dismissible = dismissibleProp ?? dismissable ?? false;
   const ariaRole = status === 'error' || status === 'warning' ? 'alert' : 'status';
 
   const classes = [

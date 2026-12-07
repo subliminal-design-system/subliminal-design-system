@@ -3,8 +3,6 @@ import { CheckIcon, RemoveIcon } from '../../../icons';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-/** @deprecated Use the `checked` and `indeterminate` props. */
-export type CheckboxSelection = 'selected' | 'unselected' | 'indeterminate';
 export type CheckboxIndicatorSize = 'medium' | 'large';
 
 export interface CheckboxIndicatorProps {
@@ -12,8 +10,6 @@ export interface CheckboxIndicatorProps {
   checked?: boolean;
   /** Filled background with a dash. Takes precedence over `checked`. @default false */
   indeterminate?: boolean;
-  /** @deprecated Use `checked` and `indeterminate`. */
-  selection?: CheckboxSelection;
   /** Visual size of the indicator. @default 'large' */
   size?: CheckboxIndicatorSize;
   /**
@@ -21,8 +17,6 @@ export interface CheckboxIndicatorProps {
    * @default false
    */
   isStatic?: boolean;
-  /** @deprecated Use `isStatic`. */
-  onMedia?: boolean;
   /** Renders the disabled visual appearance */
   disabled?: boolean;
   /** Renders the error visual appearance */
@@ -44,18 +38,16 @@ export interface CheckboxIndicatorProps {
 export function CheckboxIndicator({
   checked,
   indeterminate,
-  selection,
   size = 'large',
   isStatic,
-  onMedia,
   disabled = false,
   error = false,
   className,
 }: CheckboxIndicatorProps) {
-  const isIndeterminate = indeterminate ?? selection === 'indeterminate';
-  const isChecked = !isIndeterminate && (checked ?? selection === 'selected');
+  const isIndeterminate = indeterminate ?? false;
+  const isChecked = !isIndeterminate && (checked ?? false);
   const isFilled = isChecked || isIndeterminate;
-  const isOnMedia = isStatic ?? onMedia ?? false;
+  const isOnMedia = isStatic ?? false;
 
   const classes = [
     'sds-checkbox-indicator',

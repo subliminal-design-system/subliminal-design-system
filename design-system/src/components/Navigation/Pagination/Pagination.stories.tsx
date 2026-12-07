@@ -7,8 +7,6 @@ const meta: Meta<typeof Pagination> = {
   title: 'Navigation/Pagination',
   parameters: { layout: 'centered' },
   argTypes: {
-    page: { table: { disable: true } },
-    defaultPage: { table: { disable: true } },
     variant: {
       control: 'radio',
       options: ['default', 'compact'],

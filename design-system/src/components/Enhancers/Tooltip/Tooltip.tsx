@@ -30,8 +30,8 @@ import './Tooltip.css';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-/** `'start'` / `'end'` follow the reading direction. `'left'` / `'right'` are deprecated. */
-export type TooltipSide = 'top' | 'bottom' | 'start' | 'end' | 'left' | 'right';
+/** `'start'` / `'end'` follow the reading direction. */
+export type TooltipSide = 'top' | 'bottom' | 'start' | 'end';
 
 export interface TooltipProps {
   /** Brief text label — one short phrase. Never use for critical information. */

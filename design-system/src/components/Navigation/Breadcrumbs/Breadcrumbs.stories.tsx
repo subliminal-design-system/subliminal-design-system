@@ -34,7 +34,6 @@ const meta: Meta<typeof Breadcrumbs> = {
     },
   },
   argTypes: {
-    propStatic: { table: { disable: true } },
     items: { table: { disable: true } },
     className: { table: { disable: true } },
     'aria-label': {

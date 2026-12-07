@@ -173,6 +173,22 @@ reduced-motion handling.
   taking snapshots. A lockfile change otherwise forces a full rebuild of every story in both modes.
 - TurboSnap (`onlyChanged`) is now set in the workflow as well as `chromatic.config.json`.
 
+### Removed
+
+#### Deprecated prop aliases
+- Every prop name that was renamed and kept as a `@deprecated` alias is removed before the first
+  published version, so the package starts with one name per prop. Use the new names from the
+  "One name per prop across components" table under Deprecated below: for example `isStatic`
+  (not `propStatic` or `onMedia`), `onChange` and `message` on CheckboxGroup and RadioGroup,
+  `dismissible`, `status` on Tag and StatusLight, `selectionMode` on ButtonGroup, `value` and
+  `defaultValue` on Pagination, and `showTooltip` on Button.
+- The old values go too: Tag's `fillStyle="solid" | "outline"` (use `"filled" | "hollow"`),
+  StatusLight's `'informative'` (use `'informational'`) and Tooltip's `side="left" | "right"` (use
+  `"start" | "end"`).
+- The deprecated type aliases `TagType`, `StatusLightVariant`, `ButtonGroupMode` and
+  `CheckboxSelection` are removed. Use `TagStatus`, `StatusLightStatus` and
+  `ButtonGroupSelectionMode`; CheckboxIndicator takes `checked` and `indeterminate`.
+
 ### Fixed
 
 #### ModeProvider: no hydration mismatch with server rendering
@@ -352,7 +368,7 @@ The last five stories that skipped the CI axe check ('todo') now run it, and pas
 ### Deprecated
 
 #### One name per prop across components
-The old names still work and are marked `@deprecated`; they will be removed in a later release.
+The old names were marked `@deprecated` at first, then removed before the first published version (see "Removed: deprecated prop aliases" at the top).
 
 | Component | Old | New |
 |---|---|---|

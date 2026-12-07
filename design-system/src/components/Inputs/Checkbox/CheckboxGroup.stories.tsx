@@ -17,8 +17,6 @@ const meta: Meta<typeof CheckboxGroup> = {
     },
   },
   argTypes: {
-    errorMessage: { table: { disable: true } },
-    onValueChange: { table: { disable: true } },
     error: {
       control: 'boolean',
       description: 'Whether the group is in an error state.',
