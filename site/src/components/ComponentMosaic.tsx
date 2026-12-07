@@ -25,6 +25,12 @@ import {
   Tab,
   TabList,
   TabPanel,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
   Tabs,
   Tag,
   TextArea,
@@ -425,19 +431,32 @@ function Releases() {
       description="@subliminal-ds/react on npm"
       footer={<Pagination count={6} defaultValue={1} variant="compact" aria-label="Release pages" />}
     >
-      {/* A list, not a Table: Table's cells render a Tooltip, which only renders on the server
-          once the portal fix in @subliminal-ds/react 0.1.0 is merged here. */}
-      <div className="mosaic__list">
-        {RELEASES.map((release) => (
-          <Row key={release.version} label={release.version} detail={release.date}>
-            <Tag
-              label={release.status}
-              status={release.status === 'Latest' ? 'success' : 'neutral'}
-              fillStyle={release.status === 'Retired' ? 'hollow' : 'filled'}
-            />
-          </Row>
-        ))}
-      </div>
+      <Table size="small" aria-label="Releases">
+        <TableHead>
+          <TableRow>
+            <TableHeaderCell>Version</TableHeaderCell>
+            <TableHeaderCell>Date</TableHeaderCell>
+            <TableHeaderCell align="end">Status</TableHeaderCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {RELEASES.map((release) => (
+            <TableRow key={release.version}>
+              <TableCell type="code" rowHeader>
+                {release.version}
+              </TableCell>
+              <TableCell>{release.date}</TableCell>
+              <TableCell type="status" align="end">
+                <Tag
+                  label={release.status}
+                  status={release.status === 'Latest' ? 'success' : 'neutral'}
+                  fillStyle={release.status === 'Retired' ? 'hollow' : 'filled'}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </Card>
   );
 }
