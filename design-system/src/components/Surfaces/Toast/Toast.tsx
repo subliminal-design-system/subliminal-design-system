@@ -119,6 +119,7 @@ function ToastCard({
   const [leaving, setLeaving] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const remainingRef = useRef(toast.duration ?? DEFAULT_DURATION);
   const startTimeRef = useRef<number | null>(null);
   const dismissedRef = useRef(false);
@@ -145,7 +146,7 @@ function ToastCard({
     onLeave(toast.id);
     setLeaving(true);
     setVisible(false);
-    setTimeout(onDismiss, EXIT_MS);
+    exitTimerRef.current = setTimeout(onDismiss, EXIT_MS);
   }
 
   useEffect(() => {
@@ -153,6 +154,8 @@ function ToastCard({
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(timerRef.current);
+      // A card unmounted mid-exit (its provider gone) must not update state afterwards.
+      clearTimeout(exitTimerRef.current);
     };
   }, []);
 

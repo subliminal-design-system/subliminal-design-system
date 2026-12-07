@@ -139,6 +139,16 @@ describe('Toast — auto-dismiss', () => {
     });
     expect(screen.getByRole('listitem')).toBeInTheDocument();
   });
+
+  it('leaves no timer running when unmounted mid-exit', () => {
+    const { unmount } = renderWithProvider(<Trigger duration={1000} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+    act(() => {
+      vi.advanceTimersByTime(1000); // countdown ends; the exit animation starts
+    });
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 // ─── Manual dismiss (real timers) ─────────────────────────────────────────────

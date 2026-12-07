@@ -9,6 +9,11 @@ changes. See [RELEASING.md](RELEASING.md) for how a version is published.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Toast**: a toast that is mid-exit when its `ToastProvider` unmounts no longer updates state
+  afterwards. The exit-animation timer is now cleared on unmount.
+
 ## [0.1.0]
 
 The first published version. Everything below was built before the package was published, so
