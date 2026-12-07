@@ -134,13 +134,12 @@ to another variable in Figma changes the class.
 |---|---|---|
 | `ProgressBar` | ✓ | Determinate + indeterminate (animated sweep), error/success states, optional label + value |
 | `ProgressCircle` | ✓ | Circular progress — determinate arc + indeterminate sweeping animation, 4 sizes, static variant, WCAG AA |
-| `Tag` | ✓ | Semantic label — 6 statuses, filled/hollow fill styles, large/small sizes, optional icon |
 | `Avatar` | ✓ | Circular avatar — photo / initials / icon fallback chain, 3 sizes, WCAG AA |
 | `Code` | ✓ | Inline `<code>` chip — medium/small to match the surrounding text, always left-to-right |
 | `CodeBlock` | ✓ | Multi-line code — optional title or tabs header, line numbers (hidden from screen readers), copy button with a status announcement, `error` variant, `diff` lines, `maxHeight`, focusable scroll region, `renderCode` for syntax highlighting (Shiki etc.), code stays LTR while the header and copy button follow the page direction, translatable labels |
 | `StatusLight` | ✓ | Anchors a 16×16 colored dot to a corner of any element — 6 statuses (default, error, success, warning, informational, disabled), 4 logical positions (top/bottom × start/end), white ring separator, accessible `aria-label` |
 | `Table` | ✓ | Native table primitives (`Table`, `TableHead`, `TableBody`, `TableRow`, `TableHeaderCell`, `TableCell`, `TableSelectCell`, `TableSelectAllCell`) — medium/small density, caption or `aria-label`, sortable headers with `aria-sort`, row selection with labelled checkboxes, text/code/media/status/actions cells, optional truncation, start/end alignment, scroll region that becomes focusable only when it overflows |
-| `Badge` | Planned | Notification dot/count anchored to another element (text labels use `Tag`) |
+| `Badge` | ✓ | Supporting label, status or category (Figma "Badges") — 6 statuses, filled/hollow fill styles, large/small sizes, optional start/end icon, static (on-media) variant. Replaces `Tag` |
 
 ### Surfaces
 
@@ -251,9 +250,9 @@ design-system/
     │   │   ├── RatingInput/        ← RatingInput
     │   │   └── InputIndicators/    ← CheckboxIndicator, RadioIndicator, ToggleIndicator (utility)
     │   ├── DataDisplay/
+    │   │   ├── Badge/
     │   │   ├── ProgressBar/
     │   │   ├── ProgressCircle/
-    │   │   ├── Tag/
     │   │   ├── Avatar/
     │   │   ├── Code/
     │   │   ├── CodeBlock/

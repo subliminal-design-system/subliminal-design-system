@@ -58,7 +58,7 @@ type ItemControls = {
   /** Show a leading icon on each item */
   showIcons: boolean;
   /** Trailing suffix variant */
-  suffixType: 'none' | 'tag' | 'text' | 'icon';
+  suffixType: 'none' | 'badge' | 'text' | 'icon';
   /** Include a disabled item at the bottom */
   showDisabled: boolean;
 };
@@ -71,7 +71,7 @@ const itemArgTypes = {
   },
   suffixType: {
     control: 'select',
-    options: ['none', 'tag', 'text', 'icon'],
+    options: ['none', 'badge', 'text', 'icon'],
     description: 'Trailing suffix shown on each item.',
     table: { category: 'Item', defaultValue: { summary: 'none' } },
   },
@@ -85,16 +85,16 @@ const itemArgTypes = {
 // ─── Shared item data ─────────────────────────────────────────────────────────
 
 const ITEMS = [
-  { id: 'profile', label: 'Profile', icon: <CircleIcon />, tagLabel: '57', shortcut: '⌘P' },
-  { id: 'favourites', label: 'Favourites', icon: <CircleIcon />, tagLabel: '3', shortcut: '⌘F' },
-  { id: 'settings', label: 'Settings', icon: <CircleIcon />, tagLabel: '12', shortcut: '⌘,' },
+  { id: 'profile', label: 'Profile', icon: <CircleIcon />, badgeLabel: '57', shortcut: '⌘P' },
+  { id: 'favourites', label: 'Favourites', icon: <CircleIcon />, badgeLabel: '3', shortcut: '⌘F' },
+  { id: 'settings', label: 'Settings', icon: <CircleIcon />, badgeLabel: '12', shortcut: '⌘,' },
 ];
 
 function resolveSuffix(
   item: (typeof ITEMS)[0],
   suffixType: ItemControls['suffixType'],
 ): MenuSuffix | undefined {
-  if (suffixType === 'tag') return { type: 'tag', label: item.tagLabel };
+  if (suffixType === 'badge') return { type: 'badge', label: item.badgeLabel };
   if (suffixType === 'text') return { type: 'text', label: item.shortcut };
   if (suffixType === 'icon') return { type: 'icon' };
   return undefined;

@@ -19,6 +19,7 @@
   --sds-brand-light-neutral: #040506;
   --sds-brand-light-neutral-weak: #515f7a;
   --sds-brand-light-accent: #1a39de;
+  --sds-brand-light-accent-background: #c0caff;
   --sds-brand-light-static: #ffffff;
   --sds-brand-light-static-foreground: #040506;
   --sds-brand-light-negative: #b21a21;
@@ -44,7 +45,8 @@
   --sds-brand-dark-secondary-foreground: #040506;
   --sds-brand-dark-neutral: #ffffff;
   --sds-brand-dark-neutral-weak: #8f9fbf;
-  --sds-brand-dark-accent: #3e5cff;
+  --sds-brand-dark-accent: #7a8fff;
+  --sds-brand-dark-accent-background: #0120c5;
   --sds-brand-dark-static: #ffffff;
   --sds-brand-dark-static-foreground: #040506;
   --sds-brand-dark-negative: #ec797f;
@@ -103,9 +105,9 @@
   --sds-opacity-interactive-fields-stroke-hover: 30%;
   --sds-opacity-interactive-fields-stroke-default: 0%;
   --sds-opacity-status-content-subtle: 70%;
-  --sds-opacity-status-stroke-default: 30%;
-  --sds-opacity-accents-background-weak: 10%;
-  --sds-opacity-accents-stroke-default: 30%;
+  --sds-opacity-status-stroke-default: 40%;
+  --sds-opacity-accents-background-default: 50%;
+  --sds-opacity-accents-stroke-default: 50%;
   --sds-opacity-effects-overlay: 40%;
   --sds-opacity-effects-dropshadow-default: 0%;
   --sds-opacity-effects-dropshadow-hover: 0%;
@@ -292,7 +294,7 @@
   --sds-status-informative-background-default: light-dark(var(--sds-brand-light-informative-background), var(--sds-brand-dark-informative-background)); /** An informative-state background color used for elements that employ status/informative/content tokens. Best suited for non-critical information like tooltips, guidance panels, or read-only hints. */
   --sds-accents-solid-primary: light-dark(var(--sds-brand-light-accent), var(--sds-brand-dark-accent)); /** Used for accent backgrounds, icons, text, or effects. Non-interactive only. */
   --sds-accents-solid-primary-stroke: light-dark(color-mix(in srgb, var(--sds-brand-light-accent) var(--sds-mix-accents-solid-primary-stroke, var(--sds-opacity-accents-stroke-default)), transparent), color-mix(in srgb, var(--sds-brand-dark-accent) var(--sds-mix-accents-solid-primary-stroke, var(--sds-opacity-accents-stroke-default)), transparent)); /** Used for accent backgrounds, icons, text, or effects. Non-interactive only. */
-  --sds-accents-solid-primary-weak: light-dark(color-mix(in srgb, var(--sds-brand-light-accent) var(--sds-mix-accents-solid-primary-weak, var(--sds-opacity-accents-background-weak)), transparent), color-mix(in srgb, var(--sds-brand-dark-accent) var(--sds-mix-accents-solid-primary-weak, var(--sds-opacity-accents-background-weak)), transparent)); /** Used for accent backgrounds, icons, text, or effects. Non-interactive only. */
+  --sds-accents-solid-primary-background: light-dark(color-mix(in srgb, var(--sds-brand-light-accent-background) var(--sds-mix-accents-solid-primary-background, var(--sds-opacity-accents-background-default)), transparent), color-mix(in srgb, var(--sds-brand-dark-accent-background) var(--sds-mix-accents-solid-primary-background, var(--sds-opacity-accents-background-default)), transparent)); /** Used for accent backgrounds, icons, text, or effects. Non-interactive only. */
   --sds-accents-solid-secondary: light-dark(var(--sds-brand-light-neutral), var(--sds-brand-dark-neutral)); /** Used for accent backgrounds, icons, text, or effects. Non-interactive only. */
   --sds-accents-gradient-primary-start: #1871f8; /** Fixed: does not follow Brand. Color variable only to be used a color stop for gradient styles. */
   --sds-accents-gradient-primary-end: #8707c3; /** Fixed: does not follow Brand. Color variable only to be used a color stop for gradient styles. */

@@ -405,7 +405,7 @@ export function PhoneField({
             key={country.code}
             selected={country.code === selectedCountry.code}
             icon={renderFlagSlot(renderFlag, country, 'medium') ?? undefined}
-            suffix={{ type: 'tag', label: country.dialCode }}
+            suffix={{ type: 'badge', label: country.dialCode }}
             onClick={() => handleCountrySelect(country)}
           >
             {country.name}

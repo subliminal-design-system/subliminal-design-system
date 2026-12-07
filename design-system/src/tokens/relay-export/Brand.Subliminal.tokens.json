@@ -277,6 +277,29 @@
           }
         }
       },
+      "Accent-background": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7529411911964417,
+            0.7921568751335144,
+            1
+          ],
+          "alpha": 1,
+          "hex": "#C0CAFF"
+        },
+        "$description": "Light brand color for Accent.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:630:11502",
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:75:26127",
+            "targetVariableName": "Colors/Indigo/200",
+            "targetVariableSetId": "VariableCollectionId:1:28315",
+            "targetVariableSetName": "Globals"
+          }
+        }
+      },
       "Static": {
         "$type": "color",
         "$value": {
@@ -836,19 +859,42 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.24313725531101227,
-            0.3607843220233917,
+            0.47843137383461,
+            0.5607843399047852,
             1
           ],
           "alpha": 1,
-          "hex": "#3E5CFF"
+          "hex": "#7A8FFF"
         },
         "$description": "Dark brand color for Accent.",
         "$extensions": {
           "com.figma.variableId": "VariableID:442:10927",
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:75:26131",
-            "targetVariableName": "Colors/Indigo/600",
+            "targetVariableId": "VariableID:75:26129",
+            "targetVariableName": "Colors/Indigo/400",
+            "targetVariableSetId": "VariableCollectionId:1:28315",
+            "targetVariableSetName": "Globals"
+          }
+        }
+      },
+      "Accent-background": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.003921568859368563,
+            0.125490203499794,
+            0.772549033164978
+          ],
+          "alpha": 1,
+          "hex": "#0120C5"
+        },
+        "$description": "Dark brand color for Accent.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:630:11503",
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:75:26133",
+            "targetVariableName": "Colors/Indigo/800",
             "targetVariableSetId": "VariableCollectionId:1:28315",
             "targetVariableSetName": "Globals"
           }
@@ -2365,7 +2411,7 @@
       "Stroke": {
         "Default": {
           "$type": "number",
-          "$value": 30,
+          "$value": 40,
           "$description": "Status outlines (badges, notifications).",
           "$extensions": {
             "com.figma.variableId": "VariableID:563:77",
@@ -2378,9 +2424,9 @@
     },
     "Accents": {
       "Background": {
-        "Weak": {
+        "Default": {
           "$type": "number",
-          "$value": 10,
+          "$value": 50,
           "$description": "Weak accent tint.",
           "$extensions": {
             "com.figma.variableId": "VariableID:563:78",
@@ -2393,7 +2439,7 @@
       "Stroke": {
         "Default": {
           "$type": "number",
-          "$value": 30,
+          "$value": 50,
           "$description": "Accent outline.",
           "$extensions": {
             "com.figma.variableId": "VariableID:563:79",

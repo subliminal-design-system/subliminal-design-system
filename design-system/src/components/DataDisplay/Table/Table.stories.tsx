@@ -13,7 +13,7 @@ import {
 } from './Table';
 import type { TableSortDirection } from './Table';
 import { Avatar } from '../Avatar/Avatar';
-import { Tag } from '../Tag/Tag';
+import { Badge } from '../Badge/Badge';
 import { Button } from '../../Actions/Button/Button';
 import { MoreHorizontalIcon } from '../../../icons';
 
@@ -183,7 +183,7 @@ function MembersTable({ size }: { size?: 'medium' | 'small' }) {
             </TableCell>
             <TableCell>{p.role}</TableCell>
             <TableCell type="status">
-              <Tag
+              <Badge
                 label={p.status}
                 size="small"
                 fillStyle="hollow"

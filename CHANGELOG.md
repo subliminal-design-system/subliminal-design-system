@@ -9,6 +9,37 @@ changes. See [RELEASING.md](RELEASING.md) for how a version is published.
 
 ## [Unreleased]
 
+### Changed
+
+#### Tag is now Badge (breaking)
+- `Tag` is renamed `Badge` to match the Figma component (Badges, node 925:2). It has the same props
+  and behaviour, and there is no deprecated alias:
+
+  | Before | After |
+  | --- | --- |
+  | `Tag`, `TagProps`, `TagStatus`, `TagSize`, `TagFillStyle` | `Badge`, `BadgeProps`, `BadgeStatus`, `BadgeSize`, `BadgeFillStyle` |
+  | `.sds-tag`, `.sds-tag--*`, `.sds-tag__icon`, `.sds-tag__label` | `.sds-badge`, `.sds-badge--*`, `.sds-badge__icon`, `.sds-badge__label` |
+  | `MenuItem` `suffix={{ type: 'tag' }}`, `MenuSuffixType` `'tag'` | `suffix={{ type: 'badge' }}`, `'badge'` |
+  | `.sds-menu-item__suffix--tag` | `.sds-menu-item__suffix--badge` |
+
+- **Visual change:** a hollow primary Badge has no fill any more, only its border, like the other
+  hollow statuses and the Figma component.
+- Badge now covers text label pills ("New", "Beta", counts in a menu). The earlier plan for a
+  separate Badge limited to a notification dot or count on another element is dropped for now.
+
+#### Accent tokens follow the new Figma accents
+- New Brand colours `Colors/{Light,Dark}/Accent-background` (Indigo 200 and Indigo 800),
+  `--sds-brand-{light,dark}-accent-background` in CSS.
+- The dark accent, `--sds-brand-dark-accent`, is Indigo 400 (`#7a8fff`) instead of Indigo 600
+  (`#3e5cff`).
+- **Renamed:** `--sds-accents-solid-primary-weak` is now `--sds-accents-solid-primary-background`
+  (`tokens.accents.solid['primary-background']`). It mixes the new Accent-background colour at 50%
+  instead of the accent at 10%, so primary Badges get a stronger fill.
+- **Renamed:** the opacity `--sds-opacity-accents-background-weak` (10%) is now
+  `--sds-opacity-accents-background-default` (50%), `opacityTokens.accents.background.default`.
+- `--sds-opacity-accents-stroke-default` is 50% (was 30%), and `--sds-opacity-status-stroke-default`
+  is 40% (was 30%), so accent and status borders are stronger in both modes.
+
 ## [0.1.0]
 
 The first published version. Everything below was built before the package was published, so

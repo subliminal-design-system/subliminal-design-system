@@ -7,7 +7,7 @@
  *         --sds-effects-focus-ring, --sds-effects-dropshadow-elevated, --sds-effects-elevated-shadow-*,
  *         --sds-radius-*
  * Typography: body-content-medium (item — declared on .sds-menu-item directly),
- *             sds-text--content-small (suffix--text); the tag suffix is a small neutral Tag
+ *             sds-text--content-small (suffix--text); the badge suffix is a small neutral Badge
  *
  * Subcomponents:
  *   .sds-menu            → floating list container (portal-rendered, position: fixed)
@@ -15,7 +15,7 @@
  *   .sds-checkbox-indicator    → multi-select checkbox indicator (from Inputs/CheckboxIndicator)
  *   .sds-menu-item__icon       → leading icon slot
  *   .sds-menu-item__content    → label text
- *   .sds-menu-item__suffix     → trailing suffix (tag | text | icon)
+ *   .sds-menu-item__suffix     → trailing suffix (badge | text | icon)
  *   .sds-menu-divider    → visual separator between groups
  *
  * Keyboard states are CSS-driven via :focus-visible.
@@ -203,7 +203,7 @@
   align-items: center;
 }
 
-/* Tag: rendered by the Tag component (small, filled, neutral); it owns its own styles */
+/* Badge: rendered by the Badge component (small, filled, neutral); it owns its own styles */
 
 /* Text: keyboard shortcut or secondary label */
 .sds-menu-item__suffix--text {
