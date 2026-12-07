@@ -5528,7 +5528,7 @@
               0.4745098054409027,
               0.49803921580314636
             ],
-            "alpha": 0.30000001192092896,
+            "alpha": 0.4000000059604645,
             "hex": "#EC797F"
           },
           "$description": "A conditionally error state border color used for elements using status-error-content variables.",
@@ -5669,7 +5669,7 @@
               0.8156862854957581,
               0.5411764979362488
             ],
-            "alpha": 0.30000001192092896,
+            "alpha": 0.4000000059604645,
             "hex": "#43D08A"
           },
           "$description": "A success-state border color used for elements that employ status/success/content tokens. Applies to outlines or frames indicating positive feedback (e.g., success badges or focused success inputs).",
@@ -5810,7 +5810,7 @@
               0.7686274647712708,
               0.19607843458652496
             ],
-            "alpha": 0.30000001192092896,
+            "alpha": 0.4000000059604645,
             "hex": "#E2C432"
           },
           "$description": "A warning-state border color used for elements that employ status/warning/content tokens. Ideal for outlining components that need a cautionary visual (e.g., warning inputs or alert borders).",
@@ -5951,7 +5951,7 @@
               0.7921568751335144,
               0.9490196108818054
             ],
-            "alpha": 0.30000001192092896,
+            "alpha": 0.4000000059604645,
             "hex": "#12CAF2"
           },
           "$description": "An informative-state border color used for elements that employ status/informative/content tokens. Suitable for outlining UI elements conveying non-critical information (e.g., info tooltips or note frames).",
@@ -6020,12 +6020,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.24313725531101227,
-            0.3607843220233917,
+            0.47843137383461,
+            0.5607843399047852,
             1
           ],
           "alpha": 1,
-          "hex": "#3E5CFF"
+          "hex": "#7A8FFF"
         },
         "$description": "Used for accent backgrounds, icons, text, or effects. Non-interactive only.",
         "$extensions": {
@@ -6048,12 +6048,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.24313725531101227,
-            0.3607843220233917,
+            0.47843137383461,
+            0.5607843399047852,
             1
           ],
-          "alpha": 0.30000001192092896,
-          "hex": "#3E5CFF"
+          "alpha": 0.5,
+          "hex": "#7A8FFF"
         },
         "$description": "Used for accent backgrounds, icons, text, or effects. Non-interactive only.",
         "$extensions": {
@@ -6085,17 +6085,17 @@
           }
         }
       },
-      "Primary-weak": {
+      "Primary-background": {
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.24313725531101227,
-            0.3607843220233917,
-            1
+            0.003921568859368563,
+            0.125490203499794,
+            0.772549033164978
           ],
-          "alpha": 0.10000000149011612,
-          "hex": "#3E5CFF"
+          "alpha": 0.5,
+          "hex": "#0120C5"
         },
         "$description": "Used for accent backgrounds, icons, text, or effects. Non-interactive only.",
         "$extensions": {
@@ -6109,8 +6109,8 @@
             "colorArg": {
               "type": "alias",
               "alias": {
-                "targetVariableId": "VariableID:442:10927",
-                "targetVariableName": "Colors/Dark/Accent",
+                "targetVariableId": "VariableID:630:11503",
+                "targetVariableName": "Colors/Dark/Accent-background",
                 "targetVariableSetId": "VariableCollectionId:74:26090",
                 "targetVariableSetName": "Brand"
               }
@@ -6119,7 +6119,7 @@
               "type": "alias",
               "alias": {
                 "targetVariableId": "VariableID:563:78",
-                "targetVariableName": "Opacity/Accents/Background/Weak",
+                "targetVariableName": "Opacity/Accents/Background/Default",
                 "targetVariableSetId": "VariableCollectionId:74:26090",
                 "targetVariableSetName": "Brand"
               }

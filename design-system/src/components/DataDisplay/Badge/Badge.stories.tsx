@@ -1,19 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Tag } from './Tag';
-import type { TagStatus } from './Tag';
+import { Badge } from './Badge';
+import type { BadgeStatus } from './Badge';
 import { CircleIcon } from '../../../icons';
 
 const DemoIcon = ({ size }: { size: number }) => <CircleIcon size={size} />;
 
-const meta: Meta<typeof Tag> = {
-  component: Tag,
-  title: 'DataDisplay/Tag',
+const meta: Meta<typeof Badge> = {
+  component: Badge,
+  title: 'DataDisplay/Badge',
   parameters: {
     layout: 'padded',
     docs: {
       description: {
         component:
-          'Non-interactive label used to categorise or annotate content. Supports six semantic statuses, filled and hollow fill styles, two sizes, and an optional decorative icon.',
+          'Non-interactive label for a supporting status, category or highlight shown alongside other content (Figma: Badges). Supports six semantic statuses, filled and hollow fill styles, two sizes, and an optional decorative icon.',
       },
     },
   },
@@ -43,7 +43,7 @@ const meta: Meta<typeof Tag> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof Tag>;
+type Story = StoryObj<typeof Badge>;
 
 // ─── Playground ───────────────────────────────────────────────────────────────
 
@@ -51,7 +51,7 @@ export const Playground: Story = {};
 
 // ─── All statuses ──────────────────────────────────────────────────────────────
 
-const ALL_STATUSES: TagStatus[] = [
+const ALL_STATUSES: BadgeStatus[] = [
   'primary',
   'neutral',
   'informational',
@@ -65,7 +65,7 @@ export const AllStatusesFilled: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {ALL_STATUSES.map((status) => (
-        <Tag key={status} label={status} status={status} fillStyle="filled" />
+        <Badge key={status} label={status} status={status} fillStyle="filled" />
       ))}
     </div>
   ),
@@ -76,7 +76,7 @@ export const AllStatusesHollow: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {ALL_STATUSES.map((status) => (
-        <Tag key={status} label={status} status={status} fillStyle="hollow" />
+        <Badge key={status} label={status} status={status} fillStyle="hollow" />
       ))}
     </div>
   ),
@@ -88,7 +88,7 @@ export const Sizes: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
       {(['large', 'small'] as const).map((size) => (
-        <Tag key={size} label={size} size={size} />
+        <Badge key={size} label={size} size={size} />
       ))}
     </div>
   ),
@@ -101,7 +101,7 @@ export const WithIconStart: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {ALL_STATUSES.map((status) => (
-        <Tag
+        <Badge
           key={status}
           label={status}
           status={status}
@@ -118,7 +118,7 @@ export const WithIconEnd: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {ALL_STATUSES.map((status) => (
-        <Tag
+        <Badge
           key={status}
           label={status}
           status={status}
@@ -135,7 +135,7 @@ export const SmallWithIcon: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {ALL_STATUSES.map((status) => (
-        <Tag
+        <Badge
           key={status}
           label={status}
           status={status}
@@ -165,9 +165,9 @@ export const StaticOnMedia: Story = {
         borderRadius: 12,
       }}
     >
-      <Tag label="Filled" isStatic fillStyle="filled" />
-      <Tag label="Hollow" isStatic fillStyle="hollow" />
-      <Tag label="With icon" isStatic fillStyle="filled" icon={<DemoIcon size={20} />} />
+      <Badge label="Filled" isStatic fillStyle="filled" />
+      <Badge label="Hollow" isStatic fillStyle="hollow" />
+      <Badge label="With icon" isStatic fillStyle="filled" icon={<DemoIcon size={20} />} />
     </div>
   ),
 };

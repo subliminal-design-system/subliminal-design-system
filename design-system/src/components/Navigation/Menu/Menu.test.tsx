@@ -306,14 +306,19 @@ describe('MenuItem — configure mode', () => {
 // ─── Suffix rendering ─────────────────────────────────────────────────────────
 
 describe('MenuItem — suffix', () => {
-  it('renders a tag suffix', async () => {
+  it('renders a badge suffix', async () => {
     const user = userEvent.setup();
-    renderMenu({}, <MenuItem suffix={{ type: 'tag', label: '42' }}>Messages</MenuItem>);
+    renderMenu({}, <MenuItem suffix={{ type: 'badge', label: '42' }}>Messages</MenuItem>);
     await user.click(screen.getByTestId('trigger'));
     expect(screen.getByText('42')).toBeInTheDocument();
     const item = screen.getByRole('menuitemradio');
-    const tag = within(item).getByText('42').closest('.sds-menu-item__suffix--tag');
-    expect(tag).toHaveClass('sds-tag', 'sds-tag--small', 'sds-tag--filled', 'sds-tag--neutral');
+    const badge = within(item).getByText('42').closest('.sds-menu-item__suffix--badge');
+    expect(badge).toHaveClass(
+      'sds-badge',
+      'sds-badge--small',
+      'sds-badge--filled',
+      'sds-badge--neutral',
+    );
   });
 
   it('renders a text suffix', async () => {

@@ -47,12 +47,12 @@ export * from './components/Navigation/Tabs/Tabs';
 
 // ─── DataDisplay ────────────────────────────────────────────────────────────
 export * from './components/DataDisplay/Avatar/Avatar';
+export * from './components/DataDisplay/Badge/Badge';
 export * from './components/DataDisplay/Code/Code';
 export * from './components/DataDisplay/CodeBlock/CodeBlock';
 export * from './components/DataDisplay/ProgressBar/ProgressBar';
 export * from './components/DataDisplay/ProgressCircle/ProgressCircle';
 export * from './components/DataDisplay/Table/Table';
-export * from './components/DataDisplay/Tag/Tag';
 
 // ─── Surfaces ───────────────────────────────────────────────────────────────
 export * from './components/Surfaces/Accordion/Accordion';

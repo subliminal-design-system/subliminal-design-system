@@ -5519,7 +5519,7 @@
               0.10196078568696976,
               0.12941177189350128
             ],
-            "alpha": 0.30000001192092896,
+            "alpha": 0.4000000059604645,
             "hex": "#B21A21"
           },
           "$description": "A conditionally error state border color used for elements using status-error-content variables.",
@@ -5660,7 +5660,7 @@
               0.4156862795352936,
               0.23137255012989044
             ],
-            "alpha": 0.30000001192092896,
+            "alpha": 0.4000000059604645,
             "hex": "#0C6A3B"
           },
           "$description": "A success-state border color used for elements that employ status/success/content tokens. Applies to outlines or frames indicating positive feedback (e.g., success badges or focused success inputs).",
@@ -5801,7 +5801,7 @@
               0.27843138575553894,
               0
             ],
-            "alpha": 0.30000001192092896,
+            "alpha": 0.4000000059604645,
             "hex": "#A84700"
           },
           "$description": "A warning-state border color used for elements that employ status/warning/content tokens. Ideal for outlining components that need a cautionary visual (e.g., warning inputs or alert borders).",
@@ -5942,7 +5942,7 @@
               0.35686275362968445,
               0.43529412150382996
             ],
-            "alpha": 0.30000001192092896,
+            "alpha": 0.4000000059604645,
             "hex": "#005B6F"
           },
           "$description": "An informative-state border color used for elements that employ status/informative/content tokens. Suitable for outlining UI elements conveying non-critical information (e.g., info tooltips or note frames).",
@@ -6043,7 +6043,7 @@
             0.2235294133424759,
             0.8705882430076599
           ],
-          "alpha": 0.30000001192092896,
+          "alpha": 0.5,
           "hex": "#1A39DE"
         },
         "$description": "Used for accent backgrounds, icons, text, or effects. Non-interactive only.",
@@ -6076,17 +6076,17 @@
           }
         }
       },
-      "Primary-weak": {
+      "Primary-background": {
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.10196078568696976,
-            0.2235294133424759,
-            0.8705882430076599
+            0.7529411911964417,
+            0.7921568751335144,
+            1
           ],
-          "alpha": 0.10000000149011612,
-          "hex": "#1A39DE"
+          "alpha": 0.5,
+          "hex": "#C0CAFF"
         },
         "$description": "Used for accent backgrounds, icons, text, or effects. Non-interactive only.",
         "$extensions": {
@@ -6100,8 +6100,8 @@
             "colorArg": {
               "type": "alias",
               "alias": {
-                "targetVariableId": "VariableID:442:10926",
-                "targetVariableName": "Colors/Light/Accent",
+                "targetVariableId": "VariableID:630:11502",
+                "targetVariableName": "Colors/Light/Accent-background",
                 "targetVariableSetId": "VariableCollectionId:74:26090",
                 "targetVariableSetName": "Brand"
               }
@@ -6110,7 +6110,7 @@
               "type": "alias",
               "alias": {
                 "targetVariableId": "VariableID:563:78",
-                "targetVariableName": "Opacity/Accents/Background/Weak",
+                "targetVariableName": "Opacity/Accents/Background/Default",
                 "targetVariableSetId": "VariableCollectionId:74:26090",
                 "targetVariableSetName": "Brand"
               }

@@ -1,19 +1,19 @@
-import './Tag.css';
+import './Badge.css';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type TagStatus = 'primary' | 'neutral' | 'informational' | 'success' | 'warning' | 'error';
-export type TagSize = 'large' | 'small';
-export type TagFillStyle = 'filled' | 'hollow';
+export type BadgeStatus = 'primary' | 'neutral' | 'informational' | 'success' | 'warning' | 'error';
+export type BadgeSize = 'large' | 'small';
+export type BadgeFillStyle = 'filled' | 'hollow';
 
-export interface TagProps {
+export interface BadgeProps {
   label: string;
   /** @default 'large' */
-  size?: TagSize;
+  size?: BadgeSize;
   /** @default 'filled' */
-  fillStyle?: TagFillStyle;
+  fillStyle?: BadgeFillStyle;
   /** @default 'primary' */
-  status?: TagStatus;
+  status?: BadgeStatus;
   /** Decorative icon — rendered at `iconPosition` side of the label */
   icon?: React.ReactNode;
   /** @default 'start' */
@@ -25,9 +25,9 @@ export interface TagProps {
   className?: string;
 }
 
-// ─── Tag ──────────────────────────────────────────────────────────────────────
+// ─── Badge ──────────────────────────────────────────────────────────────────────
 
-export function Tag({
+export function Badge({
   label,
   size = 'large',
   fillStyle = 'filled',
@@ -38,24 +38,24 @@ export function Tag({
   role,
   'aria-label': ariaLabel,
   className,
-}: TagProps) {
+}: BadgeProps) {
   const resolvedStatus = status ?? 'primary';
   const rootClasses = [
-    'sds-tag',
+    'sds-badge',
     'sds-text--subtitle-small',
-    `sds-tag--${size}`,
-    `sds-tag--${fillStyle}`,
-    `sds-tag--${resolvedStatus}`,
-    isStatic && 'sds-tag--static',
-    icon && iconPosition === 'start' && 'sds-tag--icon-start',
-    icon && iconPosition === 'end' && 'sds-tag--icon-end',
+    `sds-badge--${size}`,
+    `sds-badge--${fillStyle}`,
+    `sds-badge--${resolvedStatus}`,
+    isStatic && 'sds-badge--static',
+    icon && iconPosition === 'start' && 'sds-badge--icon-start',
+    icon && iconPosition === 'end' && 'sds-badge--icon-end',
     className,
   ]
     .filter(Boolean)
     .join(' ');
 
   const iconNode = icon ? (
-    <span className="sds-tag__icon" aria-hidden="true">
+    <span className="sds-badge__icon" aria-hidden="true">
       {icon}
     </span>
   ) : null;
@@ -63,7 +63,7 @@ export function Tag({
   return (
     <span className={rootClasses} role={role} aria-label={ariaLabel}>
       {icon && iconPosition === 'start' && iconNode}
-      <span className="sds-tag__label">{label}</span>
+      <span className="sds-badge__label">{label}</span>
       {icon && iconPosition === 'end' && iconNode}
     </span>
   );

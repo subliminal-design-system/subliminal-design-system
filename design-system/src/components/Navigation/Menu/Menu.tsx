@@ -16,17 +16,17 @@ import './Menu.css';
 import { CheckIcon, ChevronRightIcon, DragHandleIcon } from '../../../icons';
 import { CheckboxIndicator } from '../../Inputs/InputIndicators/CheckboxIndicator';
 import { ToggleIndicator } from '../../Inputs/InputIndicators/ToggleIndicator';
-import { Tag } from '../../DataDisplay/Tag/Tag';
+import { Badge } from '../../DataDisplay/Badge/Badge';
 import { ScrollArea } from '../../Enhancers/ScrollArea/ScrollArea';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type MenuType = 'action' | 'single-select' | 'multi-select' | 'configure';
 
-export type MenuSuffixType = 'tag' | 'text' | 'icon';
+export type MenuSuffixType = 'badge' | 'text' | 'icon';
 
 export type MenuSuffix =
-  | { type: 'tag'; label: string }
+  | { type: 'badge'; label: string }
   | { type: 'text'; label: string }
   | { type: 'icon'; icon?: ReactNode };
 
@@ -91,7 +91,7 @@ export interface MenuItemProps {
   disabled?: boolean;
   /** Optional leading icon (16–24 px ReactNode, e.g. an inline SVG) */
   icon?: ReactNode;
-  /** Optional trailing suffix: a small neutral Tag (count or label), keyboard shortcut text, or submenu chevron */
+  /** Optional trailing suffix: a small neutral Badge (count or label), keyboard shortcut text, or submenu chevron */
   suffix?: MenuSuffix;
   /** Additional className forwarded to the list item element */
   className?: string;
@@ -138,14 +138,14 @@ function SingleSelectCheckmark({ selected }: { selected: boolean }) {
 // ─── MenuItemSuffixView ───────────────────────────────────────────────────────
 
 function MenuItemSuffixView({ suffix }: { suffix: MenuSuffix }) {
-  if (suffix.type === 'tag') {
+  if (suffix.type === 'badge') {
     return (
-      <Tag
+      <Badge
         label={suffix.label}
         size="small"
         fillStyle="filled"
         status="neutral"
-        className="sds-menu-item__suffix sds-menu-item__suffix--tag"
+        className="sds-menu-item__suffix sds-menu-item__suffix--badge"
       />
     );
   }

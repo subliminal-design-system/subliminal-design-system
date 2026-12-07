@@ -307,7 +307,7 @@ export const tokens = {
     solid: {
       primary: "var(--sds-accents-solid-primary)",
       "primary-stroke": "var(--sds-accents-solid-primary-stroke)",
-      "primary-weak": "var(--sds-accents-solid-primary-weak)",
+      "primary-background": "var(--sds-accents-solid-primary-background)",
       secondary: "var(--sds-accents-solid-secondary)",
     },
     gradient: {
@@ -386,6 +386,7 @@ export const brandTokens = {
     neutral: "var(--sds-brand-light-neutral)",
     "neutral-weak": "var(--sds-brand-light-neutral-weak)",
     accent: "var(--sds-brand-light-accent)",
+    "accent-background": "var(--sds-brand-light-accent-background)",
     static: "var(--sds-brand-light-static)",
     "static-foreground": "var(--sds-brand-light-static-foreground)",
     negative: "var(--sds-brand-light-negative)",
@@ -413,6 +414,7 @@ export const brandTokens = {
     neutral: "var(--sds-brand-dark-neutral)",
     "neutral-weak": "var(--sds-brand-dark-neutral-weak)",
     accent: "var(--sds-brand-dark-accent)",
+    "accent-background": "var(--sds-brand-dark-accent-background)",
     static: "var(--sds-brand-dark-static)",
     "static-foreground": "var(--sds-brand-dark-static-foreground)",
     negative: "var(--sds-brand-dark-negative)",
@@ -604,7 +606,7 @@ export const opacityTokens = {
   },
   accents: {
     background: {
-      weak: "var(--sds-opacity-accents-background-weak)",
+      default: "var(--sds-opacity-accents-background-default)",
     },
     stroke: {
       default: "var(--sds-opacity-accents-stroke-default)",
