@@ -1,27 +1,42 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
   Avatar,
   Breadcrumbs,
   Button,
   ButtonGroup,
   Checkbox,
+  Code,
+  Link,
   Notification,
+  Pagination,
   PasswordField,
+  ProgressCircle,
+  Radio,
+  RadioGroup,
   RatingInput,
   SearchField,
+  SelectField,
   StatusLight,
+  Stepper,
   Tab,
   TabList,
   TabPanel,
   Tabs,
   Tag,
+  TextArea,
   TextField,
   Toggle,
 } from '@subliminal-ds/react';
 
 /**
- * The homepage mosaic: live SDS components in tiles of different sizes, arranged in three
- * staggered columns so the composition reads as organic rather than as a grid.
+ * The homepage mosaic: live SDS components in tiles of different sizes, in nine staggered
+ * columns. The middle three hold the most tiles and sit highest; the outer columns drop lower and
+ * run off the page, where the page CSS fades them out. Those outer columns are decoration, so
+ * they're hidden from assistive tech and taken out of the tab order, and dropped on small screens.
  *
  * Every component here is rendered on the server too, so none may set an inline `style`: the
  * site's CSP blocks style="" attributes (ProgressBar and Slider do, so they're left out).
@@ -160,23 +175,208 @@ function Search() {
   );
 }
 
+function Spacing() {
+  const [value, setValue] = useState(4);
+  return (
+    <Tile title="Stepper">
+      <p className="mosaic__eyebrow sds-text--subtitle-small">Base spacing</p>
+      <div className="mosaic__row mosaic__row--between">
+        <span className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+          {value * 4}px grid unit
+        </span>
+        <Stepper value={value} onChange={setValue} min={1} max={8} aria-label="Base spacing" />
+      </div>
+    </Tile>
+  );
+}
+
+function Mode() {
+  return (
+    <Tile title="Radio group">
+      <RadioGroup label="Color mode" defaultValue="system">
+        <Radio label="Light" value="light" />
+        <Radio label="Dark" value="dark" />
+        <Radio label="Match system" value="system" />
+      </RadioGroup>
+    </Tile>
+  );
+}
+
+function Faq() {
+  return (
+    <Tile title="Accordion">
+      <Accordion defaultValue="cascade" size="small">
+        <AccordionItem value="cascade">
+          <AccordionTrigger>How do tokens cascade?</AccordionTrigger>
+          <AccordionPanel>
+            <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+              Brand feeds color modes, and color modes feed components.
+            </p>
+          </AccordionPanel>
+        </AccordionItem>
+        <AccordionItem value="figma">
+          <AccordionTrigger>Does it sync with Figma?</AccordionTrigger>
+          <AccordionPanel>
+            <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+              Variables export straight into the token build.
+            </p>
+          </AccordionPanel>
+        </AccordionItem>
+      </Accordion>
+    </Tile>
+  );
+}
+
+function Build() {
+  return (
+    <Tile title="Progress">
+      <div className="mosaic__row">
+        <ProgressCircle value={72} size="medium" aria-label="Token build progress" />
+        <div>
+          <p className="mosaic__eyebrow sds-text--subtitle-small">Building tokens</p>
+          <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+            318 of 442 variables
+          </p>
+        </div>
+      </div>
+    </Tile>
+  );
+}
+
+function BrandSelect() {
+  return (
+    <Tile title="Select">
+      <SelectField
+        label="Brand theme"
+        defaultValue="midnight"
+        options={[
+          { value: 'midnight', label: 'Midnight' },
+          { value: 'daybreak', label: 'Daybreak' },
+          { value: 'ember', label: 'Ember' },
+        ]}
+      />
+    </Tile>
+  );
+}
+
+function Install() {
+  return (
+    <Tile title="Code">
+      <p className="mosaic__eyebrow sds-text--subtitle-small">Install</p>
+      <Code>npm i @subliminal-ds/react</Code>
+    </Tile>
+  );
+}
+
+function Pages() {
+  return (
+    <Tile title="Pagination">
+      <Pagination count={12} defaultValue={3} aria-label="Theme pages" />
+    </Tile>
+  );
+}
+
+function Feedback() {
+  return (
+    <Tile title="Text area">
+      <TextArea label="Release notes" defaultValue="Softer focus rings and a warmer neutral ramp." />
+    </Tile>
+  );
+}
+
+function Checklist() {
+  return (
+    <Tile title="Checkboxes">
+      <p className="mosaic__eyebrow sds-text--subtitle-small">Components to theme</p>
+      <Checkbox label="Buttons" value="buttons" defaultChecked />
+      <Checkbox label="Fields" value="fields" defaultChecked />
+      <Checkbox label="Navigation" value="navigation" />
+    </Tile>
+  );
+}
+
+function Contrast() {
+  return (
+    <Tile title="Warning notification">
+      <Notification
+        status="warning"
+        title="Contrast check"
+        description="Two hover states fall below 4.5:1."
+      />
+    </Tile>
+  );
+}
+
+function ThemeName() {
+  return (
+    <Tile title="Text field">
+      <TextField label="Theme name" defaultValue="Midnight" />
+    </Tile>
+  );
+}
+
+function Docs() {
+  return (
+    <Tile title="Links">
+      <p className="mosaic__eyebrow sds-text--subtitle-small">Read the docs</p>
+      <Link href="#">Token architecture</Link>
+      <Link href="#">Theming with Figma</Link>
+    </Tile>
+  );
+}
+
+function Column({ depth, edge, children }: { depth: number; edge?: boolean; children: ReactNode }) {
+  const className = `mosaic__column mosaic__column--depth-${depth}${edge ? ' mosaic__column--edge' : ''}`;
+  return edge ? (
+    <div className={className} aria-hidden="true" inert>
+      {children}
+    </div>
+  ) : (
+    <div className={className}>{children}</div>
+  );
+}
+
 export default function ComponentMosaic() {
   return (
     <div className="mosaic">
-      <div className="mosaic__column">
+      <Column depth={4} edge>
+        <ThemeName />
+      </Column>
+      <Column depth={3} edge>
+        <Pages />
+        <Checklist />
+      </Column>
+      <Column depth={2} edge>
+        <Faq />
+        <Build />
+      </Column>
+      <Column depth={1}>
         <Range />
         <SignIn />
         <Rating />
-      </div>
-      <div className="mosaic__column mosaic__column--raised">
+      </Column>
+      <Column depth={0}>
         <Published />
         <Layers />
         <Team />
-      </div>
-      <div className="mosaic__column mosaic__column--lowered">
+        <Spacing />
+      </Column>
+      <Column depth={1}>
         <Search />
         <Preferences />
-      </div>
+        <Mode />
+      </Column>
+      <Column depth={2} edge>
+        <BrandSelect />
+        <Install />
+      </Column>
+      <Column depth={3} edge>
+        <Contrast />
+        <Feedback />
+      </Column>
+      <Column depth={4} edge>
+        <Docs />
+      </Column>
     </div>
   );
 }

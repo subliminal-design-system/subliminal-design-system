@@ -28,35 +28,69 @@
 }
 
 /* ─── Mosaic ──────────────────────────────────────────────────────────────────
-   Three columns of tiles in different heights, the outer two set lower than the middle one, so
-   the tiles stagger instead of lining up in rows. One column on narrow screens. */
+   Nine fixed-width columns centred on the page. The grid is wider than most screens, so the outer
+   columns run off both edges and get clipped. Each column steps further down the further it is
+   from the centre, so most of the tiles sit in the middle. A gradient in the page background
+   colour covers each side, so the edge tiles fade into the page on wide screens too. */
 
 .home-mosaic {
-  padding: 0 var(--sds-viewport-x-padding) 6rem;
+  --mosaic-column: 19rem;
+  --mosaic-gap: 1.25rem;
+  --mosaic-fade: clamp(3rem, 18vw, 22rem);
+
+  position: relative;
+  overflow-x: clip;
+  padding: 0 0 6rem;
+}
+
+.home-mosaic::before,
+.home-mosaic::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: var(--mosaic-fade);
+  pointer-events: none;
+}
+
+.home-mosaic::before {
+  left: 0;
+  background: linear-gradient(to right, var(--sds-neutral-background-default), transparent);
+}
+
+.home-mosaic::after {
+  right: 0;
+  background: linear-gradient(to left, var(--sds-neutral-background-default), transparent);
 }
 
 .mosaic {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(9, var(--mosaic-column));
+  justify-content: center;
   align-items: start;
-  gap: 1.25rem;
-  max-width: 68rem;
-  margin: 0 auto;
+  gap: var(--mosaic-gap);
 }
 
 .mosaic__column {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--mosaic-gap);
+}
+
+.mosaic__column--depth-1 {
   margin-top: 3rem;
 }
 
-.mosaic__column--raised {
-  margin-top: 0;
+.mosaic__column--depth-2 {
+  margin-top: 7rem;
 }
 
-.mosaic__column--lowered {
-  margin-top: 5.5rem;
+.mosaic__column--depth-3 {
+  margin-top: 11rem;
+}
+
+.mosaic__column--depth-4 {
+  margin-top: 15rem;
 }
 
 .mosaic__tile {
@@ -98,13 +132,32 @@
   color: var(--sds-neutral-content-secondary);
 }
 
+.mosaic__row--between {
+  justify-content: space-between;
+}
+
+.mosaic__copy--flush {
+  margin: 0;
+}
+
+/* Below 64rem: only the three middle columns, fitted to the screen with no fade. */
 @media (max-width: 64rem) {
+  .home-mosaic {
+    padding-inline: var(--sds-viewport-x-padding);
+  }
+
+  .home-mosaic::before,
+  .home-mosaic::after,
+  .mosaic__column--edge {
+    display: none;
+  }
+
   .mosaic {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Two columns: the third column's tiles join the first two. */
-  .mosaic__column--lowered {
+  /* Two columns: the right-hand middle column's tiles go below the first two. */
+  .mosaic__column--depth-1 + .mosaic__column--depth-0 + .mosaic__column--depth-1 {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -119,7 +172,7 @@
   }
 
   .mosaic,
-  .mosaic__column--lowered {
+  .mosaic__column--depth-1 + .mosaic__column--depth-0 + .mosaic__column--depth-1 {
     grid-template-columns: minmax(0, 1fr);
   }
 
