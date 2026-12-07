@@ -3,11 +3,8 @@ import './Tag.css';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type TagStatus = 'primary' | 'neutral' | 'informational' | 'success' | 'warning' | 'error';
-/** @deprecated Use `TagStatus`. */
-export type TagType = TagStatus;
 export type TagSize = 'large' | 'small';
-/** `'solid'` and `'outline'` are deprecated: use `'filled'` and `'hollow'`. */
-export type TagFillStyle = 'filled' | 'hollow' | 'solid' | 'outline';
+export type TagFillStyle = 'filled' | 'hollow';
 
 export interface TagProps {
   label: string;
@@ -17,8 +14,6 @@ export interface TagProps {
   fillStyle?: TagFillStyle;
   /** @default 'primary' */
   status?: TagStatus;
-  /** @deprecated Use `status`. */
-  type?: TagStatus;
   /** Decorative icon — rendered at `iconPosition` side of the label */
   icon?: React.ReactNode;
   /** @default 'start' */
@@ -37,7 +32,6 @@ export function Tag({
   size = 'large',
   fillStyle = 'filled',
   status,
-  type,
   icon,
   iconPosition = 'start',
   isStatic = false,
@@ -45,14 +39,12 @@ export function Tag({
   'aria-label': ariaLabel,
   className,
 }: TagProps) {
-  const resolvedStatus = status ?? type ?? 'primary';
-  const resolvedFill =
-    fillStyle === 'solid' ? 'filled' : fillStyle === 'outline' ? 'hollow' : fillStyle;
+  const resolvedStatus = status ?? 'primary';
   const rootClasses = [
     'sds-tag',
     'sds-text--subtitle-small',
     `sds-tag--${size}`,
-    `sds-tag--${resolvedFill}`,
+    `sds-tag--${fillStyle}`,
     `sds-tag--${resolvedStatus}`,
     isStatic && 'sds-tag--static',
     icon && iconPosition === 'start' && 'sds-tag--icon-start',

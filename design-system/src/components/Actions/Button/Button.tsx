@@ -1,4 +1,9 @@
-import { forwardRef, type ReactNode, type MouseEventHandler } from 'react';
+import {
+  forwardRef,
+  type ButtonHTMLAttributes,
+  type MouseEventHandler,
+  type ReactNode,
+} from 'react';
 import { Tooltip } from '../../Enhancers/Tooltip/Tooltip';
 import './Button.css';
 
@@ -6,7 +11,15 @@ export type ButtonVariant = 'primary' | 'secondary' | 'static' | 'negative';
 export type ButtonFillStyle = 'filled' | 'hollow' | 'ghost';
 export type ButtonSize = 'xsmall' | 'small' | 'medium' | 'large';
 
-export interface ButtonProps {
+/**
+ * Any other native `<button>` attribute or handler (`onMouseEnter`, `onFocus`, `aria-*`, `data-*`,
+ * `form`, ...) is passed to the `<button>`. That is what lets a Button be the trigger of a Tooltip or
+ * a Popover, which add their own handlers and ARIA attributes to their child.
+ */
+export interface ButtonProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'type' | 'children'
+> {
   variant?: ButtonVariant;
   fillStyle?: ButtonFillStyle;
   size?: ButtonSize;
@@ -25,8 +38,6 @@ export interface ButtonProps {
    * @default true
    */
   showTooltip?: boolean;
-  /** @deprecated Use `showTooltip={false}`. */
-  disableTooltip?: boolean;
   /**
    * Hold the icon-only tooltip open, for example to confirm an action: set `label` to
    * "Copied" and `tooltipOpen` to true for a moment. See Tooltip's `open`.
@@ -49,12 +60,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     type = 'button',
     'aria-label': ariaLabel,
     showTooltip,
-    disableTooltip,
     tooltipOpen,
+    ...rest
   }: ButtonProps,
   ref,
 ) {
-  const tooltipEnabled = showTooltip ?? !disableTooltip;
+  const tooltipEnabled = showTooltip ?? true;
   const hasIcon = Boolean(icon);
   const hasLabel = showLabel && Boolean(label);
   const iconOnly = hasIcon && !hasLabel;
@@ -79,6 +90,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
   const btn = (
     <button
+      {...rest}
       ref={ref}
       type={type}
       className={classes}

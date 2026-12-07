@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
+import { Button } from '../../Actions/Button/Button';
 import { Popover } from './Popover';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -221,5 +222,21 @@ describe('Popover — accessibility', () => {
       'aria-haspopup',
       'dialog',
     );
+  });
+});
+
+describe('Popover with a library Button', () => {
+  it('opens from the Button and sets its ARIA state', async () => {
+    render(
+      <Popover title="Popover title" description="Popover description">
+        <Button label="Trigger" />
+      </Popover>,
+    );
+    const button = screen.getByRole('button', { name: 'Trigger' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+    await userEvent.click(button);
+    await waitFor(() => expect(button).toHaveAttribute('aria-expanded', 'true'));
+    expect(screen.getByText('Popover description')).toBeInTheDocument();
   });
 });

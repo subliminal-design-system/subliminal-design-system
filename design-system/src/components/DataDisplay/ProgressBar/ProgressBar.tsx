@@ -22,8 +22,6 @@ export interface ProgressBarProps {
   success?: boolean;
   /** Validation message shown below the bar (only visible when error or success) */
   message?: string;
-  /** @deprecated Use `message`. */
-  validationMessage?: string;
   /**
    * Accessible name for the progressbar — does not render visually. Required when there is no
    * `label`; otherwise screen readers announce an unnamed progress bar.
@@ -43,12 +41,10 @@ export function ProgressBar({
   showValue = false,
   error = false,
   success = false,
-  message: messageProp,
-  validationMessage,
+  message,
   'aria-label': ariaLabel,
   className,
 }: ProgressBarProps) {
-  const message = messageProp ?? validationMessage;
   const isIndeterminate = value === null;
   const clamped = isIndeterminate ? 0 : Math.min(Math.max(value, min), max);
   const percent = isIndeterminate ? 0 : Math.round(((clamped - min) / (max - min)) * 100);

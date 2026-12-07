@@ -88,6 +88,7 @@ export function Avatar({
           <span
             className={[
               'sds-avatar__initials',
+              size === 'small' && 'sds-text--interactive-small',
               size === 'medium' && 'sds-text--interactive-small',
               size === 'large' && 'sds-text--interactive-medium',
             ]

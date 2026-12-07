@@ -31,7 +31,6 @@ const meta: Meta<typeof Tag> = {
     role: { table: { disable: true } },
     className: { table: { disable: true } },
     'aria-label': { table: { disable: true } },
-    type: { table: { disable: true } },
   },
   args: {
     label: 'Label',

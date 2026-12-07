@@ -33,8 +33,6 @@ export interface ModalProps {
   size?: 'medium' | 'small';
   /** When false the X button, backdrop click, and ESC key are all disabled — use for forced confirmations. @default true */
   dismissible?: boolean;
-  /** @deprecated Use `dismissible`. */
-  dismissable?: boolean;
   /** Close button label. Translate it with the rest of your UI. @default 'Close modal' */
   closeLabel?: string;
   className?: string;
@@ -56,13 +54,11 @@ export function Modal({
   imageAlt = '',
   imagePosition = 'center',
   size = 'medium',
-  dismissible: dismissibleProp,
-  dismissable,
+  dismissible = true,
   closeLabel = 'Close modal',
   className,
   id,
 }: ModalProps) {
-  const dismissible = dismissibleProp ?? dismissable ?? true;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   /** Mirrors `open` for the native close handler. */

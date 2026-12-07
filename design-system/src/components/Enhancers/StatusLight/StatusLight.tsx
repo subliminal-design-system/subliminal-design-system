@@ -3,12 +3,8 @@ import './StatusLight.css';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-/** `'informative'` is deprecated: use `'informational'`. */
 export type StatusLightStatus =
-  'default' | 'error' | 'success' | 'warning' | 'informational' | 'informative' | 'disabled';
-
-/** @deprecated Use `StatusLightStatus`. */
-export type StatusLightVariant = StatusLightStatus;
+  'default' | 'error' | 'success' | 'warning' | 'informational' | 'disabled';
 
 export type StatusLightPosition = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
 
@@ -17,8 +13,6 @@ export interface StatusLightProps {
   children: ReactNode;
   /** Color of the status dot. @default 'default' */
   status?: StatusLightStatus;
-  /** @deprecated Use `status`. */
-  variant?: StatusLightStatus;
   /** Corner at which to anchor the dot. @default 'bottom-end' */
   position?: StatusLightPosition;
   /** Accessible label for the dot (read by screen readers). */
@@ -30,12 +24,10 @@ export interface StatusLightProps {
 export function StatusLight({
   children,
   status,
-  variant,
   position = 'bottom-end',
   label,
 }: StatusLightProps) {
-  const raw = status ?? variant ?? 'default';
-  const resolvedStatus = raw === 'informative' ? 'informational' : raw;
+  const resolvedStatus = status ?? 'default';
   return (
     <span className="sds-status-light">
       {children}

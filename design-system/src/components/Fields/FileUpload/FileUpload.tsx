@@ -23,10 +23,6 @@ export interface FileUploadProps {
   error?: boolean;
   /** Helper / validation message shown below the drop zone */
   message?: string;
-  /** @deprecated Use `message` with `error`. */
-  errorMessage?: string;
-  /** @deprecated Use `message`. */
-  hint?: string;
   /** Called with files that passed all validation rules */
   onDropAccepted?: (files: File[]) => void;
   /** Called with files that failed validation, each paired with their errors */
@@ -92,8 +88,6 @@ export function FileUpload({
   disabled = false,
   error = false,
   message,
-  errorMessage,
-  hint,
   onDropAccepted,
   onDropRejected,
   size = 'large',
@@ -195,9 +189,6 @@ export function FileUpload({
     .filter(Boolean)
     .join(' ');
 
-  const resolvedMessage = message ?? errorMessage ?? hint;
-  const isErrorMessage = error || (message === undefined && !!errorMessage);
-
   return (
     <div
       className={[
@@ -256,12 +247,12 @@ export function FileUpload({
 
       {uploadList && <div className="sds-file-upload__list">{uploadList}</div>}
 
-      {resolvedMessage && (
+      {message && (
         <div className="sds-file-upload__footer">
           <span
-            className={`${isErrorMessage ? 'sds-file-upload__error-message' : 'sds-file-upload__hint'} sds-text--content-small`}
+            className={`${error ? 'sds-file-upload__error-message' : 'sds-file-upload__hint'} sds-text--content-small`}
           >
-            {resolvedMessage}
+            {message}
           </span>
         </div>
       )}

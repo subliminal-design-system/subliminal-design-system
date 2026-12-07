@@ -980,6 +980,7 @@ export function DatePicker({
       </div>
 
       {isOpen &&
+        portalTarget &&
         createPortal(
           <>
             <div className="sds-datepicker__backdrop" onClick={closePopover} aria-hidden="true" />

@@ -6594,11 +6594,25 @@
           "com.figma.scopes": [
             "STROKE"
           ],
-          "com.figma.aliasData": {
-            "targetVariableId": "VariableID:613:11399",
-            "targetVariableName": "Component/Sidebar/Colors/Dark/Stroke",
-            "targetVariableSetId": "VariableCollectionId:74:26090",
-            "targetVariableSetName": "Brand"
+          "com.figma.composedColor": {
+            "colorArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:613:11399",
+                "targetVariableName": "Component/Sidebar/Colors/Dark/Stroke",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            },
+            "opacityArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:626:11374",
+                "targetVariableName": "Component/Sidebar/Opacity/Border",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            }
           }
         }
       },
@@ -6672,11 +6686,25 @@
               "SHAPE_FILL",
               "TEXT_FILL"
             ],
-            "com.figma.aliasData": {
-              "targetVariableId": "VariableID:613:11402",
-              "targetVariableName": "Component/Sidebar/Colors/Dark/Selected/Foreground-hover",
-              "targetVariableSetId": "VariableCollectionId:74:26090",
-              "targetVariableSetName": "Brand"
+            "com.figma.composedColor": {
+              "colorArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:613:11402",
+                  "targetVariableName": "Component/Sidebar/Colors/Dark/Selected/Foreground-hover",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              },
+              "opacityArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:563:45",
+                  "targetVariableName": "Opacity/Interactive/Hollow/Content/Hover",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              }
             }
           }
         },
@@ -6725,11 +6753,25 @@
               "SHAPE_FILL",
               "TEXT_FILL"
             ],
-            "com.figma.aliasData": {
-              "targetVariableId": "VariableID:613:11404",
-              "targetVariableName": "Component/Sidebar/Colors/Dark/Inactive/Foreground",
-              "targetVariableSetId": "VariableCollectionId:74:26090",
-              "targetVariableSetName": "Brand"
+            "com.figma.composedColor": {
+              "colorArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:613:11404",
+                  "targetVariableName": "Component/Sidebar/Colors/Dark/Inactive/Foreground",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              },
+              "opacityArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:563:48",
+                  "targetVariableName": "Opacity/Interactive/Hollow/Content/Inactive/Default",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              }
             }
           }
         },
@@ -6750,11 +6792,25 @@
             "com.figma.scopes": [
               "FRAME_FILL"
             ],
-            "com.figma.aliasData": {
-              "targetVariableId": "VariableID:613:11405",
-              "targetVariableName": "Component/Sidebar/Colors/Dark/Inactive/Background",
-              "targetVariableSetId": "VariableCollectionId:74:26090",
-              "targetVariableSetName": "Brand"
+            "com.figma.composedColor": {
+              "colorArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:613:11405",
+                  "targetVariableName": "Component/Sidebar/Colors/Dark/Inactive/Background",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              },
+              "opacityArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:566:7",
+                  "targetVariableName": "Opacity/Interactive/Hollow/Background/Default",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              }
             }
           }
         },
@@ -6776,11 +6832,25 @@
               "SHAPE_FILL",
               "TEXT_FILL"
             ],
-            "com.figma.aliasData": {
-              "targetVariableId": "VariableID:613:11406",
-              "targetVariableName": "Component/Sidebar/Colors/Dark/Inactive/Foreground-hover",
-              "targetVariableSetId": "VariableCollectionId:74:26090",
-              "targetVariableSetName": "Brand"
+            "com.figma.composedColor": {
+              "colorArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:613:11406",
+                  "targetVariableName": "Component/Sidebar/Colors/Dark/Inactive/Foreground-hover",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              },
+              "opacityArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:563:49",
+                  "targetVariableName": "Opacity/Interactive/Hollow/Content/Inactive/Hover",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              }
             }
           }
         },
@@ -6801,11 +6871,25 @@
             "com.figma.scopes": [
               "FRAME_FILL"
             ],
-            "com.figma.aliasData": {
-              "targetVariableId": "VariableID:613:11407",
-              "targetVariableName": "Component/Sidebar/Colors/Dark/Inactive/Background-hover",
-              "targetVariableSetId": "VariableCollectionId:74:26090",
-              "targetVariableSetName": "Brand"
+            "com.figma.composedColor": {
+              "colorArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:613:11407",
+                  "targetVariableName": "Component/Sidebar/Colors/Dark/Inactive/Background-hover",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              },
+              "opacityArg": {
+                "type": "alias",
+                "alias": {
+                  "targetVariableId": "VariableID:563:52",
+                  "targetVariableName": "Opacity/Interactive/Hollow/Background/Hover",
+                  "targetVariableSetId": "VariableCollectionId:74:26090",
+                  "targetVariableSetName": "Brand"
+                }
+              }
             }
           }
         }
@@ -6881,11 +6965,25 @@
             "SHAPE_FILL",
             "TEXT_FILL"
           ],
-          "com.figma.aliasData": {
-            "targetVariableId": "VariableID:619:11376",
-            "targetVariableName": "Component/Table/Colors/Dark/Header-foreground",
-            "targetVariableSetId": "VariableCollectionId:74:26090",
-            "targetVariableSetName": "Brand"
+          "com.figma.composedColor": {
+            "colorArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:619:11376",
+                "targetVariableName": "Component/Table/Colors/Dark/Header-foreground",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            },
+            "opacityArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:627:11374",
+                "targetVariableName": "Component/Table/Opacity/Header-foreground",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            }
           }
         }
       },
@@ -6906,11 +7004,25 @@
           "com.figma.scopes": [
             "FRAME_FILL"
           ],
-          "com.figma.aliasData": {
-            "targetVariableId": "VariableID:619:11380",
-            "targetVariableName": "Component/Table/Colors/Dark/Background",
-            "targetVariableSetId": "VariableCollectionId:74:26090",
-            "targetVariableSetName": "Brand"
+          "com.figma.composedColor": {
+            "colorArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:619:11380",
+                "targetVariableName": "Component/Table/Colors/Dark/Background",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            },
+            "opacityArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:627:11375",
+                "targetVariableName": "Component/Table/Opacity/Background",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            }
           }
         }
       },
@@ -6931,11 +7043,25 @@
           "com.figma.scopes": [
             "STROKE"
           ],
-          "com.figma.aliasData": {
-            "targetVariableId": "VariableID:619:11382",
-            "targetVariableName": "Component/Table/Colors/Dark/Divider",
-            "targetVariableSetId": "VariableCollectionId:74:26090",
-            "targetVariableSetName": "Brand"
+          "com.figma.composedColor": {
+            "colorArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:619:11382",
+                "targetVariableName": "Component/Table/Colors/Dark/Divider",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            },
+            "opacityArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:627:11376",
+                "targetVariableName": "Component/Table/Opacity/Divider",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            }
           }
         }
       },
@@ -7036,11 +7162,25 @@
             "SHAPE_FILL",
             "TEXT_FILL"
           ],
-          "com.figma.aliasData": {
-            "targetVariableId": "VariableID:619:11392",
-            "targetVariableName": "Component/Table/Colors/Dark/Header-sort-indicator-subtle",
-            "targetVariableSetId": "VariableCollectionId:74:26090",
-            "targetVariableSetName": "Brand"
+          "com.figma.composedColor": {
+            "colorArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:619:11392",
+                "targetVariableName": "Component/Table/Colors/Dark/Header-sort-indicator-subtle",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            },
+            "opacityArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:627:11377",
+                "targetVariableName": "Component/Table/Opacity/Header-sort-indicator-subtle",
+                "targetVariableSetId": "VariableCollectionId:74:26090",
+                "targetVariableSetName": "Brand"
+              }
+            }
           }
         }
       }
