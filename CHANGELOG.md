@@ -1,10 +1,19 @@
 # Changelog
 
-All notable changes to the Subliminal Design System are documented here.
+All notable changes to the Subliminal Design System are documented here. The package is
+[`@subliminal-ds/react`](https://www.npmjs.com/package/@subliminal-ds/react); versions follow
+[Semantic Versioning](https://semver.org/), and before 1.0.0 a minor version may include breaking
+changes. See [RELEASING.md](RELEASING.md) for how a version is published.
 
 ---
 
 ## [Unreleased]
+
+## [0.1.0]
+
+The first published version. Everything below was built before the package was published, so
+nobody has to migrate from it: the "Removed", "Deprecated" and "breaking" notes describe how the
+API changed during development.
 
 ### Added
 
