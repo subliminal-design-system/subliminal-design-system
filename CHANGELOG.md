@@ -173,7 +173,37 @@ reduced-motion handling.
   taking snapshots. A lockfile change otherwise forces a full rebuild of every story in both modes.
 - TurboSnap (`onlyChanged`) is now set in the workflow as well as `chromatic.config.json`.
 
+### Removed
+
+#### Deprecated prop aliases
+- Every prop name that was renamed and kept as a `@deprecated` alias is removed before the first
+  published version, so the package starts with one name per prop. Use the new names from the
+  "One name per prop across components" table under Deprecated below: for example `isStatic`
+  (not `propStatic` or `onMedia`), `onChange` and `message` on CheckboxGroup and RadioGroup,
+  `dismissible`, `status` on Tag and StatusLight, `selectionMode` on ButtonGroup, `value` and
+  `defaultValue` on Pagination, and `showTooltip` on Button.
+- The old values go too: Tag's `fillStyle="solid" | "outline"` (use `"filled" | "hollow"`),
+  StatusLight's `'informative'` (use `'informational'`) and Tooltip's `side="left" | "right"` (use
+  `"start" | "end"`).
+- The deprecated type aliases `TagType`, `StatusLightVariant`, `ButtonGroupMode` and
+  `CheckboxSelection` are removed. Use `TagStatus`, `StatusLightStatus` and
+  `ButtonGroupSelectionMode`; CheckboxIndicator takes `checked` and `indeterminate`.
+
 ### Fixed
+
+#### Button works as a Tooltip or Popover trigger
+- `Button` dropped every prop it didn't declare, so a library Button wrapped in `Tooltip` or used
+  as a `Popover` trigger never got their hover, focus and ARIA props, and the popup never opened.
+  Button now passes any other native `<button>` attribute or handler (`onMouseEnter`, `onFocus`,
+  `aria-*`, `data-*`, `form`, ...) through to the `<button>`. Its own `type`, `className`,
+  `disabled` and `aria-label` handling is unchanged.
+
+#### Popups render on the server
+- Tooltip, Popover, Combobox, DatePicker and TimePicker read `document.body` while rendering, to
+  find where their popup would go. On a server there is no `document`, so they threw "document is
+  not defined" and a Next.js production build failed to prerender any page that used them. They now
+  wait for the browser before choosing a container. A new test server-renders them, along with
+  Modal, Drawer, ToastProvider and ModeProvider, without a `document`.
 
 #### ModeProvider: no hydration mismatch with server rendering
 - `ModeProvider` read `localStorage` and `prefers-color-scheme` during its first render. A server
@@ -352,7 +382,7 @@ The last five stories that skipped the CI axe check ('todo') now run it, and pas
 ### Deprecated
 
 #### One name per prop across components
-The old names still work and are marked `@deprecated`; they will be removed in a later release.
+The old names were marked `@deprecated` at first, then removed before the first published version (see "Removed: deprecated prop aliases" at the top).
 
 | Component | Old | New |
 |---|---|---|

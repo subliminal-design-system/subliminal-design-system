@@ -9,7 +9,6 @@ const meta: Meta<typeof ButtonGroup> = {
       control: 'select',
       options: ['single', 'multiple'],
     },
-    mode: { table: { disable: true } },
     size: {
       control: 'select',
       options: ['xsmall', 'small', 'medium'],

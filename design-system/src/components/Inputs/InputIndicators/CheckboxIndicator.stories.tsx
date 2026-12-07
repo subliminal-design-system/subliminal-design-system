@@ -24,8 +24,6 @@ const meta: Meta<typeof CheckboxIndicator> = {
       description: 'Filled background with a dash. Takes precedence over `checked`.',
       table: { defaultValue: { summary: 'false' } },
     },
-    selection: { table: { disable: true } },
-    onMedia: { table: { disable: true } },
     size: {
       control: 'select',
       options: ['large', 'medium'],

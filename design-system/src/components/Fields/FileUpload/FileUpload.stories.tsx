@@ -32,8 +32,6 @@ const meta: Meta<typeof FileUpload> = {
     disabled: { control: 'boolean', table: { defaultValue: { summary: 'false' } } },
     error: { control: 'boolean', table: { defaultValue: { summary: 'false' } } },
     message: { control: 'text' },
-    errorMessage: { table: { disable: true } },
-    hint: { table: { disable: true } },
     onDropAccepted: { table: { disable: true } },
     onDropRejected: { table: { disable: true } },
     children: { table: { disable: true } },

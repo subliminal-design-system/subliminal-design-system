@@ -13,7 +13,6 @@ const meta: Meta<typeof Modal> = {
   // Open on the story's canvas, closed on the Docs page (one button per story there).
   decorators: [startOpenDecorator],
   argTypes: {
-    dismissable: { table: { disable: true } },
     size: {
       control: { type: 'radio' },
       options: ['medium', 'small'],

@@ -37,7 +37,6 @@ const meta: Meta<typeof Tabs> = {
     },
   },
   argTypes: {
-    propStatic: { table: { disable: true } },
     value: { table: { disable: true } },
     defaultValue: { table: { disable: true } },
     onChange: { table: { disable: true } },
