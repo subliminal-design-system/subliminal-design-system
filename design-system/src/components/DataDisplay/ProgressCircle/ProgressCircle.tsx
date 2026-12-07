@@ -18,8 +18,6 @@ export interface ProgressCircleProps {
   size?: ProgressCircleSize;
   /** White-palette variant for dark or gradient backgrounds. @default false */
   isStatic?: boolean;
-  /** @deprecated Use `isStatic`. */
-  propStatic?: boolean;
   /** Accessible label — required for screen readers. Defaults to "Loading" when indeterminate. */
   'aria-label'?: string;
   /** Additional className forwarded to the root element */
@@ -42,12 +40,10 @@ export function ProgressCircle({
   min = 0,
   max = 100,
   size = 'small',
-  isStatic: isStaticProp,
-  propStatic,
+  isStatic = false,
   'aria-label': ariaLabel,
   className,
 }: ProgressCircleProps) {
-  const isStatic = isStaticProp ?? propStatic ?? false;
   const isIndeterminate = value == null;
   const clamped = isIndeterminate ? 0 : Math.min(Math.max(value, min), max);
   const percent = isIndeterminate ? 0 : ((clamped - min) / (max - min)) * 100;

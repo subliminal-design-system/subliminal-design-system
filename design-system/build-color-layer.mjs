@@ -55,15 +55,27 @@
  * fails the build. Plain numbers stay plain numbers: a token whose light and dark opacities differ
  * keeps a literal per mode.
  *
- * Component colours (Brand `Component/<Name>/Colors/<Light|Dark>/*`, since 2026-12) sit between the
- * palette and Color mode: a component's own colours, each a palette colour alone or with an
- * opacity. Color mode's `Component/*` tokens point at them. Like the mix variables they're never
- * declared, so a theme can set one to restyle a single component, and unset they fall back to
- * Figma's formula:
+ * Component tokens (Brand `Component/<Name>/Colors/<Light|Dark>/*` and `Component/<Name>/Opacity/*`,
+ * since 2026-12) sit between the core Brand tokens and Color mode: a component's own colours and
+ * opacities. Color mode's `Component/*` tokens are built from them. Each becomes a
+ * --sds-brand-component-* variable, and how it's emitted depends on what Figma links it to:
  *
- *   --sds-component-sidebar-background: light-dark(
- *     var(--sds-brand-component-sidebar-light-background, var(--sds-brand-light-background)),
- *     var(--sds-brand-component-sidebar-dark-background, var(--sds-brand-dark-background)));
+ *   linked to a core Brand token   an optional override. Never declared: unset, it falls back to
+ *                                  the core token, so the component follows SDS's mapping and any
+ *                                  rebrand. Set it to map that one component differently.
+ *   a literal value                the component's default. Declared with Figma's value, since
+ *                                  there is no core token to follow; set it to change the default.
+ *
+ *   --sds-component-table-divider: light-dark(
+ *     color-mix(in srgb,
+ *       var(--sds-brand-component-table-light-divider, var(--sds-brand-light-neutral-weak))
+ *       var(--sds-mix-component-table-divider,
+ *         var(--sds-brand-component-table-opacity-divider, var(--sds-opacity-neutral-stroke-default))),
+ *       transparent),
+ *     …the same over the dark palette);
+ *
+ * Component sizes (`Component/<Name>/Size/*`) are literal numbers, so they're defaults too: the
+ * scale layer declares them as --sds-component-<name>-size-*.
  *
  * Nothing is inferred. Every relationship is read from the export's `aliasData` / `composedColor`,
  * and anything this can't place fails the build rather than being guessed at.
@@ -74,6 +86,7 @@ import {
   COLOR_MODE_COLLECTION,
   COMPONENT_GROUP,
   OPACITY_GROUP,
+  isComponentOpacity,
   readCollection,
   segment,
   tidy,
@@ -155,6 +168,7 @@ export function buildColorLayer(dir) {
   const brand = new Map(); // Figma name → { path, css }
   const opacities = new Map(); // Figma name → { path, value }
   const componentTokens = []; // Brand Component/*/Colors/* tokens, resolved after the palette
+  const componentOpacityTokens = []; // Brand Component/*/Opacity/* tokens, resolved after Opacity/*
   for (const { path, token } of brandFiles[0].tokens) {
     const name = path.join('/');
     const where = `${brandFiles[0].file} › ${name}`;
@@ -172,6 +186,12 @@ export function buildColorLayer(dir) {
       } else {
         opacities.set(name, { path: opacityPath(name), value: token.$value });
       }
+      continue;
+    }
+
+    // A component's own opacities: resolved once every Brand Opacity/* has been read.
+    if (isComponentOpacity(path)) {
+      componentOpacityTokens.push({ path, token, where });
       continue;
     }
 
@@ -209,10 +229,13 @@ export function buildColorLayer(dir) {
   function resolveOpacity(arg, where) {
     if (arg?.type === 'alias') {
       const a = arg.alias ?? {};
-      const o = a.targetVariableSetName === BRAND_COLLECTION && opacities.get(a.targetVariableName);
+      const inBrand = a.targetVariableSetName === BRAND_COLLECTION;
+      const c = inBrand && componentOpacities.get(a.targetVariableName);
+      if (c) return c.ref;
+      const o = inBrand && opacities.get(a.targetVariableName);
       if (!o) {
         errors.push(
-          `${where}: opacity points at ${a.targetVariableSetName ?? '?'}/${a.targetVariableName ?? '?'}, which isn't a ${BRAND_COLLECTION} ${OPACITY_GROUP}/* number in this export`,
+          `${where}: opacity points at ${a.targetVariableSetName ?? '?'}/${a.targetVariableName ?? '?'}, which isn't a ${BRAND_COLLECTION} ${OPACITY_GROUP}/* number (or a ${COMPONENT_GROUP}/<Name>/${OPACITY_GROUP}/* one) in this export`,
         );
         return null;
       }
@@ -223,13 +246,60 @@ export function buildColorLayer(dir) {
     return null;
   }
 
+  /** A `{Group.Name}` reference or Figma alias data → "Group/Name", or null for a literal. */
+  function aliasTarget(token) {
+    if (typeof token.$value === 'string' && /^\{.*\}$/.test(token.$value))
+      return token.$value.slice(1, -1).split('.').join('/');
+    return token.$extensions?.['com.figma.aliasData']?.targetVariableName ?? null;
+  }
+
+  // ── Brand component opacities ──
+  // Component/<Name>/Opacity/<path>: one component's own opacities, shared by both palettes.
+  // Linked to a Brand Opacity/* number, it's an optional override, never declared: unset, it
+  // follows that opacity. A literal is the component's default, declared with Figma's value.
+  const componentOpacities = new Map(); // Figma name → { path, ref, declared? }
+  for (const { path, token, where } of componentOpacityTokens) {
+    const name = path.join('/');
+    if (relayProblem(token)) {
+      errors.push(`${where}: Relay couldn't read this value. Re-export.`);
+      continue;
+    }
+    const cPath = path.map(segment);
+    const hook = brandVar(cPath);
+    const target = aliasTarget(token);
+    if (target) {
+      const o = opacities.get(target);
+      if (!o) {
+        errors.push(
+          `${where}: points at ${target}, which isn't a ${BRAND_COLLECTION} ${OPACITY_GROUP}/* number in this export`,
+        );
+        continue;
+      }
+      componentOpacities.set(name, { path: cPath, ref: `var(${hook}, var(${cssVar(o.path)}))` });
+    } else if (token.$type === 'number' && typeof token.$value === 'number') {
+      if (token.$value < 0 || token.$value > 100) {
+        errors.push(`${where}: an opacity is 0–100, got ${token.$value}`);
+        continue;
+      }
+      componentOpacities.set(name, {
+        path: cPath,
+        ref: `var(${hook})`,
+        declared: `${tidy(token.$value)}%`,
+      });
+    } else {
+      errors.push(
+        `${where}: a component opacity must be a number or a Brand ${OPACITY_GROUP}/* alias, got ${token.$type} ${JSON.stringify(token.$value)}`,
+      );
+    }
+  }
+
   // ── Brand component colours ──
   // Component/<Name>/Colors/<Light|Dark>/<path>: one component's own colours, per palette. Each is
-  // a palette colour, alone or with an opacity, so it follows a rebrand like any intent colour.
-  // They're override hooks, never declared: unset, each falls back to Figma's formula, so a theme
-  // can restyle one component (--sds-brand-component-sidebar-light-background) without touching
-  // the palette.
-  const brandComponents = new Map(); // Figma name → { path, palette, fallback }
+  // Linked to a palette colour (alone, or with an opacity), it's an optional override, never
+  // declared: unset, it falls back to that colour, so it follows a rebrand like any intent colour,
+  // and a theme can restyle one component (--sds-brand-component-sidebar-light-background) without
+  // touching the palette. A literal colour is the component's default, declared with Figma's value.
+  const brandComponents = new Map(); // Figma name → { path, palette, ref, declared? }
   for (const { path, token, where } of componentTokens) {
     const name = path.join('/');
     if (relayProblem(token)) {
@@ -243,21 +313,25 @@ export function buildColorLayer(dir) {
       continue;
     }
     const palette = segment(path[3]);
+    const cPath = [segment(path[0]), segment(path[1]), palette, ...path.slice(4).map(segment)];
     const ext = token.$extensions ?? {};
     const composed = ext['com.figma.composedColor'];
-    let target;
-    if (composed) target = composed.colorArg?.alias?.targetVariableName;
-    else if (typeof token.$value === 'string')
-      target = token.$value
-        .replace(/^\{|\}$/g, '')
-        .split('.')
-        .join('/');
-    else target = ext['com.figma.aliasData']?.targetVariableName;
+    const target = composed ? composed.colorArg?.alias?.targetVariableName : aliasTarget(token);
+
+    if (!target && !composed && isColor(token.$value)) {
+      brandComponents.set(name, {
+        path: cPath,
+        palette,
+        ref: `var(${brandVar(cPath)})`,
+        declared: cssColor(token.$value),
+      });
+      continue;
+    }
 
     const b = target && brand.get(target);
     if (!b) {
       errors.push(
-        `${where}: must be built from a Brand Colors/<Light|Dark>/… colour, not ${target ?? 'a literal colour'}, so it follows a rebrand.`,
+        `${where}: must be a literal colour or built from a Brand Colors/<Light|Dark>/… colour, not ${target ?? JSON.stringify(token.$value).slice(0, 80)}`,
       );
       continue;
     }
@@ -272,9 +346,9 @@ export function buildColorLayer(dir) {
       fallback = `color-mix(in srgb, ${fallback} ${opacity}, transparent)`;
     }
     brandComponents.set(name, {
-      path: [segment(path[0]), segment(path[1]), palette, ...path.slice(4).map(segment)],
+      path: cPath,
       palette,
-      fallback,
+      ref: `var(${brandVar(cPath)}, ${fallback})`,
     });
   }
   // Each component colour needs both palettes, or a mode would have nothing to show.
@@ -360,7 +434,7 @@ export function buildColorLayer(dir) {
           );
           continue;
         }
-        base = `var(${brandVar(c.path)}, ${c.fallback})`;
+        base = c.ref;
       } else if (alias && alias.targetVariableSetName === BRAND_COLLECTION) {
         const b = brand.get(alias.targetVariableName);
         if (!b) {
@@ -474,6 +548,12 @@ export function buildColorLayer(dir) {
   const opacityEntries = [...opacities.values()];
   const opacityLines = opacityEntries.map((o) => `  ${cssVar(o.path)}: ${tidy(o.value)}%;`);
 
+  // Component tokens with a literal value in Figma: their defaults. The linked ones stay unset.
+  const componentHooks = [...brandComponents.values(), ...componentOpacities.values()];
+  const componentDefaultLines = componentHooks
+    .filter((c) => c.declared)
+    .map((c) => `  ${brandVar(c.path)}: ${c.declared};`);
+
   const css = [
     '/* ─── Brand: the default theme ──────────────────────────────────────────────',
     " * Figma's Brand collection: both palettes and the shared opacities. A theme is a full set of",
@@ -485,6 +565,14 @@ export function buildColorLayer(dir) {
     '',
     ...byPalette('dark'),
     ...(opacityLines.length ? ['', ...opacityLines] : []),
+    ...(componentDefaultLines.length
+      ? [
+          '',
+          '  /* Component defaults: component tokens with their own value in Figma. Component tokens',
+          '     linked to a Brand token are optional overrides, unset here. */',
+          ...componentDefaultLines,
+        ]
+      : []),
     '}',
     '',
     '/* ─── Color mode ────────────────────────────────────────────────────────────',
@@ -492,8 +580,9 @@ export function buildColorLayer(dir) {
     " * section's Brand values apply inside it. light-dark() picks the palette on the element that",
     ' * *uses* the colour, so modes and themes nest freely. Override --sds-mix-<token> (e.g. 80%)',
     " * on :root or a theme element to retune one state's opacity in both modes. Component tokens",
-    ' * (--sds-component-*) read --sds-brand-component-<name>-<light|dark>-*, unset by default: set',
-    ' * one on :root or a theme element to restyle that component alone.',
+    ' * (--sds-component-*) read --sds-brand-component-<name>-<light|dark|opacity>-*: those linked',
+    ' * to a Brand token are unset, following it; set one on :root or a theme element to restyle',
+    ' * that component alone.',
     ' */',
     ':root, [data-sds-theme] {',
     ...colorLines,
@@ -519,11 +608,13 @@ export function buildColorLayer(dir) {
     css,
     intentPaths,
     brandPaths: brandEntries.map((b) => b.path),
-    brandComponentPaths: [...brandComponents.values()].map((c) => c.path),
+    brandComponentPaths: componentHooks.map((c) => c.path),
     opacityPaths: opacityEntries.map((o) => o.path),
     summary: {
       brandColors: brandEntries.length,
       brandComponentColors: brandComponents.size,
+      brandComponentOpacities: componentOpacities.size,
+      componentDefaults: componentDefaultLines.length,
       brandOpacities: opacityEntries.length,
       ...counts,
     },

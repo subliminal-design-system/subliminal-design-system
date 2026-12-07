@@ -9,7 +9,6 @@ const meta: Meta<typeof StatusLight> = {
     layout: 'centered',
   },
   argTypes: {
-    variant: { table: { disable: true } },
     status: {
       control: { type: 'select' },
       options: [

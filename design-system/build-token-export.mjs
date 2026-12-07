@@ -22,8 +22,13 @@ export const BREAKPOINT_COLLECTION = 'Breakpoint';
 
 /** Brand's opacity group. Colour data: the colour layer emits it as --sds-opacity-*. */
 export const OPACITY_GROUP = 'Opacity';
-/** Brand group holding component-level tokens: Component/<Name>/{Colors/<Light|Dark>,Size}/… */
+/** Brand group holding component-level tokens: Component/<Name>/{Colors/<Light|Dark>,Opacity,Size}/… */
 export const COMPONENT_GROUP = 'Component';
+/** A component's own opacities, Component/<Name>/Opacity/…: colour data, like OPACITY_GROUP. */
+export const COMPONENT_OPACITY_GROUP = 'Opacity';
+/** True for Brand Component/<Name>/Opacity/… tokens, which the colour layer builds. */
+export const isComponentOpacity = (path) =>
+  path[0] === COMPONENT_GROUP && path[2] === COMPONENT_OPACITY_GROUP;
 
 /** Relay 0.6.0+ exports Figma's text styles here, with the variable bound to each field. Optional. */
 export const TEXT_STYLES_FILE = 'text-styles.json';

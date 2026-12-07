@@ -14,7 +14,6 @@ const meta: Meta<typeof ProgressBar> = {
     },
   },
   argTypes: {
-    validationMessage: { table: { disable: true } },
     value: {
       control: { type: 'range', min: 0, max: 100, step: 1 },
       description: 'Progress value (0–100). Pass `null` for indeterminate.',

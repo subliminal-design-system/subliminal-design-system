@@ -23,7 +23,6 @@ const meta: Meta<typeof ProgressCircle> = {
     },
   },
   argTypes: {
-    propStatic: { table: { disable: true } },
     value: {
       control: { type: 'number', min: 0, max: 100 },
       description: 'Progress value (0–100). Omit or pass `null` for indeterminate.',

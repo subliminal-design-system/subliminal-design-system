@@ -30,8 +30,6 @@ export interface BreadcrumbsProps {
    * @default false
    */
   isStatic?: boolean;
-  /** @deprecated Use `isStatic`. */
-  propStatic?: boolean;
   className?: string;
   /** Accessible name for the breadcrumb navigation landmark. @default 'Breadcrumb' */
   'aria-label'?: string;
@@ -42,12 +40,10 @@ export interface BreadcrumbsProps {
 export function Breadcrumbs({
   items,
   maxItems,
-  isStatic: isStaticProp,
-  propStatic,
+  isStatic = false,
   className,
   'aria-label': ariaLabel = 'Breadcrumb',
 }: BreadcrumbsProps) {
-  const isStatic = isStaticProp ?? propStatic ?? false;
   const overflowRef = useRef<HTMLButtonElement>(null);
   const [overflowOpen, setOverflowOpen] = useState(false);
 

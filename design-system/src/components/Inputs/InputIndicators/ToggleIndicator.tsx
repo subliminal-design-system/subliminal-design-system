@@ -14,8 +14,6 @@ export interface ToggleIndicatorProps {
    * @default false
    */
   isStatic?: boolean;
-  /** @deprecated Use `isStatic`. */
-  onMedia?: boolean;
   /** Renders the disabled visual appearance */
   disabled?: boolean;
   /** Additional className forwarded to the track element */
@@ -36,11 +34,10 @@ export function ToggleIndicator({
   checked = false,
   size = 'large',
   isStatic,
-  onMedia,
   disabled = false,
   className,
 }: ToggleIndicatorProps) {
-  const isOnMedia = isStatic ?? onMedia ?? false;
+  const isOnMedia = isStatic ?? false;
   const classes = [
     'sds-toggle-indicator',
     size === 'medium' && 'sds-toggle-indicator--medium',

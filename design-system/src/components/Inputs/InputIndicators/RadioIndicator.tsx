@@ -7,8 +7,6 @@ export type RadioIndicatorSize = 'medium' | 'large';
 export interface RadioIndicatorProps {
   /** Whether the radio is checked. @default false */
   checked?: boolean;
-  /** @deprecated Use `checked`. */
-  selected?: boolean;
   /** Visual size of the indicator. @default 'large' */
   size?: RadioIndicatorSize;
   /**
@@ -16,8 +14,6 @@ export interface RadioIndicatorProps {
    * @default false
    */
   isStatic?: boolean;
-  /** @deprecated Use `isStatic`. */
-  onMedia?: boolean;
   /** Renders the disabled visual appearance */
   disabled?: boolean;
   /** Renders the error visual appearance */
@@ -38,16 +34,14 @@ export interface RadioIndicatorProps {
  */
 export function RadioIndicator({
   checked,
-  selected,
   size = 'large',
   isStatic,
-  onMedia,
   disabled = false,
   error = false,
   className,
 }: RadioIndicatorProps) {
-  const isChecked = checked ?? selected ?? false;
-  const isOnMedia = isStatic ?? onMedia ?? false;
+  const isChecked = checked ?? false;
+  const isOnMedia = isStatic ?? false;
   const classes = [
     'sds-radio-indicator',
     size === 'medium' && 'sds-radio-indicator--medium',

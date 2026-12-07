@@ -17,10 +17,6 @@ export interface PaginationProps {
   value?: number;
   /** Starting page for uncontrolled mode. @default 1 */
   defaultValue?: number;
-  /** @deprecated Use `value`. */
-  page?: number;
-  /** @deprecated Use `defaultValue`. */
-  defaultPage?: number;
   /** Called when the user navigates to a different page */
   onChange?: (page: number) => void;
   /**
@@ -103,8 +99,6 @@ export function Pagination({
   count,
   value,
   defaultValue,
-  page,
-  defaultPage,
   onChange,
   variant = 'default',
   siblingCount = 1,
@@ -112,8 +106,8 @@ export function Pagination({
   'aria-label': ariaLabel = 'Pagination',
   className,
 }: PaginationProps) {
-  const controlledPage = value ?? page;
-  const [uncontrolledPage, setUncontrolledPage] = useState(defaultValue ?? defaultPage ?? 1);
+  const controlledPage = value;
+  const [uncontrolledPage, setUncontrolledPage] = useState(defaultValue ?? 1);
   const isControlled = controlledPage !== undefined;
   const currentPage = isControlled ? controlledPage : uncontrolledPage;
   const isRtl = useDirection() === 'rtl';
