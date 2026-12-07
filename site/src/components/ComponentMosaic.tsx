@@ -33,26 +33,74 @@ import {
 } from '@subliminal-ds/react';
 
 /**
- * The homepage mosaic: live SDS components in tiles of different sizes, in nine staggered
- * columns. The middle three hold the most tiles and sit highest; the outer columns drop lower and
- * run off the page, where the page CSS fades them out. Those outer columns are decoration, so
- * they're hidden from assistive tech and taken out of the tab order, and dropped on small screens.
+ * The homepage mosaic, composed like an abstract grid painting: live SDS components in tiles of
+ * very different sizes, locked together on one grid, with plain blocks of token colour in between.
+ * Each tile's place on the grid comes from its `area` class in home.css (the site's CSP blocks
+ * style="" attributes, so placement can't be inline).
  *
- * Every component here is rendered on the server too, so none may set an inline `style`: the
- * site's CSP blocks style="" attributes (ProgressBar and Slider do, so they're left out).
+ * The grid is wider than the page. Tiles marked `edge` sit outside the middle and run off both
+ * sides, where the page CSS fades them out; they're decoration, so they're hidden from assistive
+ * tech, taken out of the tab order, and dropped on small screens.
+ *
+ * Every component here is rendered on the server too, so none may set an inline `style`
+ * (ProgressBar and Slider do, so they're left out).
  */
 
-function Tile({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mosaic__tile" aria-label={title}>
+interface TileProps {
+  area: string;
+  title: string;
+  edge?: boolean;
+  centered?: boolean;
+  children: ReactNode;
+}
+
+function Tile({ area, title, edge, centered, children }: TileProps) {
+  const className = [
+    'mosaic__tile',
+    `mosaic__area--${area}`,
+    edge && 'mosaic__edge',
+    centered && 'mosaic__tile--centered',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return edge ? (
+    <div className={className} aria-hidden="true" inert>
       {children}
+    </div>
+  ) : (
+    <section className={className} aria-label={title}>
+      {children}
+    </section>
+  );
+}
+
+type BlockTone = 'primary' | 'secondary' | 'warning' | 'informative' | 'offset' | 'subtle';
+
+/** A plain block of token colour, the painting's solid rectangles. */
+function Block({ area, tone, edge }: { area: string; tone: BlockTone; edge?: boolean }) {
+  const className = `mosaic__block mosaic__block--${tone} mosaic__area--${area}${edge ? ' mosaic__edge' : ''}`;
+  return <div className={className} aria-hidden="true" />;
+}
+
+// ─── Middle tiles ────────────────────────────────────────────────────────────
+
+function Accent() {
+  return (
+    <section className="mosaic__feature mosaic__area--accent" aria-label="Primary accent token">
+      <p className="mosaic__feature-eyebrow sds-text--subtitle-small">Accents / Solid / Primary</p>
+      <p className="mosaic__feature-glyph" aria-hidden="true">
+        Aa
+      </p>
+      <p className="mosaic__feature-copy sds-text--content-small">
+        One token. Every button, link and focus ring follows it.
+      </p>
     </section>
   );
 }
 
 function SignIn() {
   return (
-    <Tile title="Sign-in form">
+    <Tile area="sign-in" title="Sign-in form">
       <p className="mosaic__eyebrow sds-text--subtitle-small">Welcome back</p>
       <TextField label="Email" type="email" defaultValue="ada@subliminal.design" />
       <PasswordField label="Password" defaultValue="tokens-all-the-way" />
@@ -64,19 +112,19 @@ function SignIn() {
 
 function Published() {
   return (
-    <Tile title="Notification">
+    <div className="mosaic__bare mosaic__area--published">
       <Notification
         status="success"
         title="Theme published"
         description="Midnight is live across 42 components."
       />
-    </Tile>
+    </div>
   );
 }
 
 function Range() {
   return (
-    <Tile title="Button group and tags">
+    <Tile area="range" title="Button group and tags">
       <ButtonGroup
         aria-label="Date range"
         size="small"
@@ -91,27 +139,14 @@ function Range() {
         <Tag label="Tokens" status="primary" />
         <Tag label="Stable" status="success" />
         <Tag label="Beta" status="warning" fillStyle="hollow" />
-        <Tag label="MIT" status="neutral" fillStyle="hollow" />
       </div>
-    </Tile>
-  );
-}
-
-function Preferences() {
-  return (
-    <Tile title="Toggles">
-      <p className="mosaic__eyebrow sds-text--subtitle-small">Preferences</p>
-      <Toggle label="Follow system mode" defaultChecked />
-      <Toggle label="Reduce motion" />
-      <Toggle label="High-contrast focus rings" defaultChecked />
     </Tile>
   );
 }
 
 function Team() {
   return (
-    <Tile title="Avatars and status">
-      <p className="mosaic__eyebrow sds-text--subtitle-small">Theme editors</p>
+    <Tile area="team" title="Avatars and status" centered>
       <div className="mosaic__row">
         <StatusLight status="success" label="Online">
           <Avatar name="Ada Lovelace" size="medium" />
@@ -127,9 +162,20 @@ function Team() {
   );
 }
 
+function Preferences() {
+  return (
+    <Tile area="preferences" title="Toggles">
+      <p className="mosaic__eyebrow sds-text--subtitle-small">Preferences</p>
+      <Toggle label="Follow system mode" defaultChecked />
+      <Toggle label="Reduce motion" />
+      <Toggle label="High-contrast focus rings" defaultChecked />
+    </Tile>
+  );
+}
+
 function Layers() {
   return (
-    <Tile title="Tabs">
+    <Tile area="layers" title="Tabs">
       <Tabs defaultValue="brand">
         <TabList aria-label="Token layers">
           <Tab value="brand">Brand</Tab>
@@ -158,7 +204,7 @@ function Layers() {
 
 function Rating() {
   return (
-    <Tile title="Rating">
+    <Tile area="rating" title="Rating" centered>
       <RatingInput label="Rate this theme" defaultValue={4} />
     </Tile>
   );
@@ -166,7 +212,7 @@ function Rating() {
 
 function Search() {
   return (
-    <Tile title="Search and breadcrumbs">
+    <Tile area="search" title="Search and breadcrumbs">
       <Breadcrumbs
         items={[{ label: 'Themes', href: '#' }, { label: 'Midnight', href: '#' }, { label: 'Tokens' }]}
       />
@@ -178,12 +224,9 @@ function Search() {
 function Spacing() {
   const [value, setValue] = useState(4);
   return (
-    <Tile title="Stepper">
-      <p className="mosaic__eyebrow sds-text--subtitle-small">Base spacing</p>
+    <Tile area="spacing" title="Stepper" centered>
       <div className="mosaic__row mosaic__row--between">
-        <span className="mosaic__copy mosaic__copy--flush sds-text--content-small">
-          {value * 4}px grid unit
-        </span>
+        <span className="mosaic__eyebrow sds-text--subtitle-small">{value * 4}px grid</span>
         <Stepper value={value} onChange={setValue} min={1} max={8} aria-label="Base spacing" />
       </div>
     </Tile>
@@ -192,7 +235,7 @@ function Spacing() {
 
 function Mode() {
   return (
-    <Tile title="Radio group">
+    <Tile area="mode" title="Radio group">
       <RadioGroup label="Color mode" defaultValue="system">
         <Radio label="Light" value="light" />
         <Radio label="Dark" value="dark" />
@@ -202,181 +245,131 @@ function Mode() {
   );
 }
 
-function Faq() {
+function Loading() {
   return (
-    <Tile title="Accordion">
-      <Accordion defaultValue="cascade" size="small">
-        <AccordionItem value="cascade">
-          <AccordionTrigger>How do tokens cascade?</AccordionTrigger>
-          <AccordionPanel>
-            <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
-              Brand feeds color modes, and color modes feed components.
-            </p>
-          </AccordionPanel>
-        </AccordionItem>
-        <AccordionItem value="figma">
-          <AccordionTrigger>Does it sync with Figma?</AccordionTrigger>
-          <AccordionPanel>
-            <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
-              Variables export straight into the token build.
-            </p>
-          </AccordionPanel>
-        </AccordionItem>
-      </Accordion>
+    <Tile area="loading" title="Progress" centered>
+      <ProgressCircle value={72} size="medium" aria-label="Token build progress" />
     </Tile>
   );
 }
 
-function Build() {
+// ─── Edge tiles (decorative, faded) ──────────────────────────────────────────
+
+function EdgeTiles() {
   return (
-    <Tile title="Progress">
-      <div className="mosaic__row">
-        <ProgressCircle value={72} size="medium" aria-label="Token build progress" />
-        <div>
-          <p className="mosaic__eyebrow sds-text--subtitle-small">Building tokens</p>
-          <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
-            318 of 442 variables
-          </p>
+    <>
+      <Tile area="faq" title="Accordion" edge>
+        <Accordion defaultValue="cascade" size="small">
+          <AccordionItem value="cascade">
+            <AccordionTrigger>How do tokens cascade?</AccordionTrigger>
+            <AccordionPanel>
+              <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+                Brand feeds color modes, and color modes feed components.
+              </p>
+            </AccordionPanel>
+          </AccordionItem>
+          <AccordionItem value="figma">
+            <AccordionTrigger>Does it sync with Figma?</AccordionTrigger>
+            <AccordionPanel>
+              <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+                Variables export straight into the token build.
+              </p>
+            </AccordionPanel>
+          </AccordionItem>
+        </Accordion>
+      </Tile>
+      <Tile area="build" title="Progress" edge>
+        <div className="mosaic__row">
+          <ProgressCircle value={72} size="small" aria-label="Token build progress" />
+          <p className="mosaic__eyebrow sds-text--subtitle-small">318 of 442 variables</p>
         </div>
+      </Tile>
+      <Tile area="checklist" title="Checkboxes" edge>
+        <p className="mosaic__eyebrow sds-text--subtitle-small">Components to theme</p>
+        <Checkbox label="Buttons" value="buttons" defaultChecked />
+        <Checkbox label="Fields" value="fields" defaultChecked />
+        <Checkbox label="Navigation" value="navigation" />
+      </Tile>
+      <Tile area="pages" title="Pagination" edge centered>
+        <Pagination count={12} defaultValue={3} aria-label="Theme pages" />
+      </Tile>
+      <Tile area="theme-name" title="Text field" edge>
+        <TextField label="Theme name" defaultValue="Midnight" />
+      </Tile>
+      <Tile area="brand" title="Select" edge>
+        <SelectField
+          label="Brand theme"
+          defaultValue="midnight"
+          options={[
+            { value: 'midnight', label: 'Midnight' },
+            { value: 'daybreak', label: 'Daybreak' },
+          ]}
+        />
+      </Tile>
+      <Tile area="install" title="Code" edge>
+        <p className="mosaic__eyebrow sds-text--subtitle-small">Install</p>
+        <Code>npm i @subliminal-ds/react</Code>
+      </Tile>
+      <div className="mosaic__bare mosaic__area--contrast mosaic__edge" aria-hidden="true" inert>
+        <Notification
+          status="warning"
+          title="Contrast check"
+          description="Two hover states fall below 4.5:1."
+        />
       </div>
-    </Tile>
-  );
-}
+      <Tile area="notes" title="Text area" edge>
+        <TextArea
+          label="Release notes"
+          defaultValue="Softer focus rings and a warmer neutral ramp."
+        />
+      </Tile>
+      <Tile area="docs" title="Links" edge>
+        <p className="mosaic__eyebrow sds-text--subtitle-small">Read the docs</p>
+        <Link href="#">Token architecture</Link>
+        <Link href="#">Theming with Figma</Link>
+      </Tile>
+      <Tile area="toggle" title="Toggle" edge centered>
+        <Toggle label="Dark mode" defaultChecked />
+      </Tile>
+      <Tile area="tags" title="Tags" edge centered>
+        <div className="mosaic__row">
+          <Tag label="MIT" status="neutral" fillStyle="hollow" />
+          <Tag label="v0.1" status="primary" />
+        </div>
+      </Tile>
 
-function BrandSelect() {
-  return (
-    <Tile title="Select">
-      <SelectField
-        label="Brand theme"
-        defaultValue="midnight"
-        options={[
-          { value: 'midnight', label: 'Midnight' },
-          { value: 'daybreak', label: 'Daybreak' },
-          { value: 'ember', label: 'Ember' },
-        ]}
-      />
-    </Tile>
-  );
-}
-
-function Install() {
-  return (
-    <Tile title="Code">
-      <p className="mosaic__eyebrow sds-text--subtitle-small">Install</p>
-      <Code>npm i @subliminal-ds/react</Code>
-    </Tile>
-  );
-}
-
-function Pages() {
-  return (
-    <Tile title="Pagination">
-      <Pagination count={12} defaultValue={3} aria-label="Theme pages" />
-    </Tile>
-  );
-}
-
-function Feedback() {
-  return (
-    <Tile title="Text area">
-      <TextArea label="Release notes" defaultValue="Softer focus rings and a warmer neutral ramp." />
-    </Tile>
-  );
-}
-
-function Checklist() {
-  return (
-    <Tile title="Checkboxes">
-      <p className="mosaic__eyebrow sds-text--subtitle-small">Components to theme</p>
-      <Checkbox label="Buttons" value="buttons" defaultChecked />
-      <Checkbox label="Fields" value="fields" defaultChecked />
-      <Checkbox label="Navigation" value="navigation" />
-    </Tile>
-  );
-}
-
-function Contrast() {
-  return (
-    <Tile title="Warning notification">
-      <Notification
-        status="warning"
-        title="Contrast check"
-        description="Two hover states fall below 4.5:1."
-      />
-    </Tile>
-  );
-}
-
-function ThemeName() {
-  return (
-    <Tile title="Text field">
-      <TextField label="Theme name" defaultValue="Midnight" />
-    </Tile>
-  );
-}
-
-function Docs() {
-  return (
-    <Tile title="Links">
-      <p className="mosaic__eyebrow sds-text--subtitle-small">Read the docs</p>
-      <Link href="#">Token architecture</Link>
-      <Link href="#">Theming with Figma</Link>
-    </Tile>
-  );
-}
-
-function Column({ depth, edge, children }: { depth: number; edge?: boolean; children: ReactNode }) {
-  const className = `mosaic__column mosaic__column--depth-${depth}${edge ? ' mosaic__column--edge' : ''}`;
-  return edge ? (
-    <div className={className} aria-hidden="true" inert>
-      {children}
-    </div>
-  ) : (
-    <div className={className}>{children}</div>
+      <Block area="b1" tone="offset" edge />
+      <Block area="b2" tone="warning" edge />
+      <Block area="b3" tone="secondary" edge />
+      <Block area="b4" tone="subtle" edge />
+      <Block area="b5" tone="primary" edge />
+      <Block area="b6" tone="informative" edge />
+      <Block area="b7" tone="warning" edge />
+      <Block area="b8" tone="offset" edge />
+      <Block area="b9" tone="secondary" edge />
+      <Block area="b10" tone="subtle" edge />
+    </>
   );
 }
 
 export default function ComponentMosaic() {
   return (
     <div className="mosaic">
-      <Column depth={4} edge>
-        <ThemeName />
-      </Column>
-      <Column depth={3} edge>
-        <Pages />
-        <Checklist />
-      </Column>
-      <Column depth={2} edge>
-        <Faq />
-        <Build />
-      </Column>
-      <Column depth={1}>
-        <Range />
-        <SignIn />
-        <Rating />
-      </Column>
-      <Column depth={0}>
-        <Published />
-        <Layers />
-        <Team />
-        <Spacing />
-      </Column>
-      <Column depth={1}>
-        <Search />
-        <Preferences />
-        <Mode />
-      </Column>
-      <Column depth={2} edge>
-        <BrandSelect />
-        <Install />
-      </Column>
-      <Column depth={3} edge>
-        <Contrast />
-        <Feedback />
-      </Column>
-      <Column depth={4} edge>
-        <Docs />
-      </Column>
+      <Published />
+      <SignIn />
+      <Rating />
+      <Accent />
+      <Layers />
+      <Range />
+      <Team />
+      <Preferences />
+      <Search />
+      <Spacing />
+      <Loading />
+      <Mode />
+      <Block area="m1" tone="warning" />
+      <Block area="m2" tone="secondary" />
+      <EdgeTiles />
     </div>
   );
 }
