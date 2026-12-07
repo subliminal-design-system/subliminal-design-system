@@ -29,7 +29,7 @@
 
 /* ─── Mosaic ──────────────────────────────────────────────────────────────────
    Composed like an abstract grid painting: tiles of very different sizes locked together on one
-   grid, with plain blocks of token colour between them. Every tile names its place with a
+   grid, with token tiles (colour swatches, type and radius samples) between them. Every tile names its place with a
    `mosaic__area--*` class below (column / row lines).
 
    The grid has 17 columns and is wider than most screens. The live tiles sit in columns 6–12 (needing 76rem of screen); the
@@ -136,13 +136,14 @@
   margin: 0;
 }
 
-/* The painting's big red square: one large tile in the primary accent. */
+/* A type sample on the primary accent: the one coloured card, kept to a 2×2 cell. */
 .mosaic__feature {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.75rem;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1.25rem;
   border-radius: var(--sds-radius-cards-small);
   background: var(--sds-accents-solid-primary);
   color: var(--sds-interactive-primary-filled-content-default);
@@ -153,47 +154,104 @@
   margin: 0;
 }
 
-.mosaic__feature-copy {
-  max-width: 18rem;
-}
-
 .mosaic__feature-glyph {
   margin: 0;
   font-family: var(--sds-typography-font-family-title);
-  font-size: 9rem;
+  font-size: 5rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
 }
 
-/* ─── Colour blocks ─── */
+/* ─── Token tiles ─── */
 
-.mosaic__block {
-  border-radius: var(--sds-radius-cards-small);
+.mosaic__tile--wide {
+  flex-direction: row;
+  align-items: center;
 }
 
-.mosaic__block--primary {
+.mosaic__token {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.mosaic__token-name {
+  color: var(--sds-neutral-content-tertiary);
+}
+
+.mosaic__swatch {
+  flex: 1;
+  min-height: 2rem;
+  border-radius: var(--sds-radius-xsmall);
+}
+
+.mosaic__tile--wide > .mosaic__swatch {
+  flex: none;
+  align-self: stretch;
+  width: 3.5rem;
+}
+
+.mosaic__swatch--accents-solid-primary {
   background: var(--sds-accents-solid-primary);
 }
 
-.mosaic__block--secondary {
+.mosaic__swatch--accents-solid-primary-weak {
+  background: var(--sds-accents-solid-primary-weak);
+}
+
+.mosaic__swatch--accents-solid-secondary {
   background: var(--sds-accents-solid-secondary);
 }
 
-.mosaic__block--warning {
+.mosaic__swatch--status-warning-content-default {
   background: var(--sds-status-warning-content-default);
 }
 
-.mosaic__block--informative {
+.mosaic__swatch--status-error-content-default {
+  background: var(--sds-status-error-content-default);
+}
+
+.mosaic__swatch--status-informative-content-default {
   background: var(--sds-status-informative-content-default);
 }
 
-.mosaic__block--offset {
+.mosaic__swatch--neutral-background-offset {
+  border: 1px solid var(--sds-neutral-stroke-default);
   background: var(--sds-neutral-background-offset);
 }
 
-.mosaic__block--subtle {
-  background: var(--sds-neutral-background-subtle);
+.mosaic__glyph {
+  flex: 1;
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--sds-neutral-content-primary);
+}
+
+.mosaic__glyph--title {
+  font-family: var(--sds-typography-font-family-title);
+}
+
+.mosaic__glyph--content {
+  font-family: var(--sds-typography-font-family-content);
+}
+
+.mosaic__glyph--code {
+  font-family: var(--sds-typography-font-family-code);
+}
+
+/* A corner drawn with the radius token. */
+.mosaic__radius {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-top: 3px solid var(--sds-accents-solid-primary);
+  border-left: 3px solid var(--sds-accents-solid-primary);
+  border-top-left-radius: var(--sds-radius-cards-small);
 }
 
 /* ─── Placement (column / row) ─── */
@@ -214,13 +272,13 @@
 }
 
 .mosaic__area--accent {
-  grid-column: 8 / span 3;
-  grid-row: 1 / span 4;
+  grid-column: 9 / span 2;
+  grid-row: 1 / span 2;
 }
 
 .mosaic__area--layers {
   grid-column: 8 / span 3;
-  grid-row: 5 / span 2;
+  grid-row: 3 / span 2;
 }
 
 .mosaic__area--range {
@@ -253,13 +311,8 @@
   grid-row: 7;
 }
 
-.mosaic__area--loading {
-  grid-column: 9;
-  grid-row: 8;
-}
-
 .mosaic__area--m1 {
-  grid-column: 10;
+  grid-column: 9 / span 2;
   grid-row: 8;
 }
 
@@ -274,8 +327,8 @@
 }
 
 .mosaic__area--faq {
-  grid-column: 4 / span 2;
-  grid-row: 3 / span 2;
+  grid-column: 8 / span 3;
+  grid-row: 5 / span 2;
 }
 
 .mosaic__area--b2 {
@@ -324,7 +377,7 @@
 }
 
 .mosaic__area--b6 {
-  grid-column: 13;
+  grid-column: 13 / span 2;
   grid-row: 2;
 }
 
@@ -378,6 +431,16 @@
   grid-row: 7;
 }
 
+.mosaic__area--primary {
+  grid-column: 8;
+  grid-row: 1 / span 2;
+}
+
+.mosaic__area--type-content {
+  grid-column: 4 / span 2;
+  grid-row: 3 / span 2;
+}
+
 /* Below 76rem the live tiles no longer fit side by side: show only them, two to a row, fitted to the screen with no fade. */
 @media (max-width: 76rem) {
   .home-mosaic {
@@ -386,8 +449,7 @@
 
   .home-mosaic::before,
   .home-mosaic::after,
-  .mosaic__edge,
-  .mosaic__block {
+  .mosaic__edge {
     display: none;
   }
 
@@ -403,14 +465,11 @@
     grid-row: auto;
   }
 
-  .mosaic > .mosaic__area--accent,
-  .mosaic > .mosaic__area--layers {
+  .mosaic > .mosaic__area--layers,
+  .mosaic > .mosaic__area--faq {
     grid-column: 1 / -1;
   }
 
-  .mosaic__feature-glyph {
-    font-size: 6rem;
-  }
 }
 
 @media (max-width: 40rem) {

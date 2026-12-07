@@ -34,7 +34,8 @@ import {
 
 /**
  * The homepage mosaic, composed like an abstract grid painting: live SDS components in tiles of
- * very different sizes, locked together on one grid, with plain blocks of token colour in between.
+ * very different sizes, locked together on one grid, with token tiles (colour swatches, type and
+ * radius samples) in between.
  * Each tile's place on the grid comes from its `area` class in home.css (the site's CSP blocks
  * style="" attributes, so placement can't be inline).
  *
@@ -51,15 +52,18 @@ interface TileProps {
   title: string;
   edge?: boolean;
   centered?: boolean;
+  /** Lay the tile's content out in a row. */
+  wide?: boolean;
   children: ReactNode;
 }
 
-function Tile({ area, title, edge, centered, children }: TileProps) {
+function Tile({ area, title, edge, centered, wide, children }: TileProps) {
   const className = [
     'mosaic__tile',
     `mosaic__area--${area}`,
     edge && 'mosaic__edge',
     centered && 'mosaic__tile--centered',
+    wide && 'mosaic__tile--wide',
   ]
     .filter(Boolean)
     .join(' ');
@@ -74,25 +78,91 @@ function Tile({ area, title, edge, centered, children }: TileProps) {
   );
 }
 
-type BlockTone = 'primary' | 'secondary' | 'warning' | 'informative' | 'offset' | 'subtle';
+type SwatchToken =
+  | 'accents-solid-primary'
+  | 'accents-solid-primary-weak'
+  | 'accents-solid-secondary'
+  | 'status-warning-content-default'
+  | 'status-error-content-default'
+  | 'status-informative-content-default'
+  | 'neutral-background-offset';
 
-/** A plain block of token colour, the painting's solid rectangles. */
-function Block({ area, tone, edge }: { area: string; tone: BlockTone; edge?: boolean }) {
-  const className = `mosaic__block mosaic__block--${tone} mosaic__area--${area}${edge ? ' mosaic__edge' : ''}`;
-  return <div className={className} aria-hidden="true" />;
+interface SwatchProps {
+  area: string;
+  token: SwatchToken;
+  /** Short display name; the token's path is shown below it. */
+  name: string;
+  /** Tall cells stack the swatch over the label; wide cells put them side by side. */
+  shape?: 'tall' | 'wide';
+  edge?: boolean;
+}
+
+/** A token's path, the way Figma shows it: `status-warning-content-default` → "status / warning / …". */
+const tokenPath = (token: string) => token.split('-').join(' / ');
+
+/** A colour token: a swatch filled with it, and its name. */
+function Swatch({ area, token, name, shape = 'tall', edge }: SwatchProps) {
+  return (
+    <Tile area={area} title={`${name} colour token`} edge={edge} wide={shape === 'wide'}>
+      <div className={`mosaic__swatch mosaic__swatch--${token}`} />
+      <p className="mosaic__token">
+        <span className="mosaic__eyebrow sds-text--subtitle-small">{name}</span>
+        <span className="mosaic__token-name sds-text--content-small">{tokenPath(token)}</span>
+      </p>
+    </Tile>
+  );
+}
+
+interface TypeSampleProps {
+  area: string;
+  family: 'title' | 'content' | 'code';
+  font: string;
+  edge?: boolean;
+}
+
+/** A typography token: its font family set large, with the family's name. */
+function TypeSample({ area, family, font, edge }: TypeSampleProps) {
+  return (
+    <Tile area={area} title={`${family} font token`} edge={edge}>
+      <p className={`mosaic__glyph mosaic__glyph--${family}`} aria-hidden="true">
+        Aa
+      </p>
+      <p className="mosaic__token">
+        <span className="mosaic__eyebrow sds-text--subtitle-small">{font}</span>
+        <span className="mosaic__token-name sds-text--content-small">
+          {tokenPath(`typography-font-family-${family}`)}
+        </span>
+      </p>
+    </Tile>
+  );
+}
+
+/** A radius token: a corner drawn with it. */
+function RadiusSample({ area, edge }: { area: string; edge?: boolean }) {
+  return (
+    <Tile area={area} title="Radius token" edge={edge} wide>
+      <div className="mosaic__radius" />
+      <p className="mosaic__token">
+        <span className="mosaic__eyebrow sds-text--subtitle-small">Cards small</span>
+        <span className="mosaic__token-name sds-text--content-small">
+          {tokenPath('radius-cards-small')}
+        </span>
+      </p>
+    </Tile>
+  );
 }
 
 // ─── Middle tiles ────────────────────────────────────────────────────────────
 
 function Accent() {
   return (
-    <section className="mosaic__feature mosaic__area--accent" aria-label="Primary accent token">
-      <p className="mosaic__feature-eyebrow sds-text--subtitle-small">Accents / Solid / Primary</p>
+    <section className="mosaic__feature mosaic__area--accent" aria-label="Title font on the primary accent">
+      <p className="mosaic__feature-eyebrow sds-text--subtitle-small">Typography / Title</p>
       <p className="mosaic__feature-glyph" aria-hidden="true">
         Aa
       </p>
       <p className="mosaic__feature-copy sds-text--content-small">
-        One token. Every button, link and focus ring follows it.
+        Manrope on the primary accent.
       </p>
     </section>
   );
@@ -245,10 +315,27 @@ function Mode() {
   );
 }
 
-function Loading() {
+function Faq() {
   return (
-    <Tile area="loading" title="Progress" centered>
-      <ProgressCircle value={72} size="medium" aria-label="Token build progress" />
+    <Tile area="faq" title="Accordion">
+      <Accordion defaultValue="cascade" size="small">
+        <AccordionItem value="cascade">
+          <AccordionTrigger>How do tokens cascade?</AccordionTrigger>
+          <AccordionPanel>
+            <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+              Brand feeds color modes, and color modes feed components.
+            </p>
+          </AccordionPanel>
+        </AccordionItem>
+        <AccordionItem value="figma">
+          <AccordionTrigger>Does it sync with Figma?</AccordionTrigger>
+          <AccordionPanel>
+            <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+              Variables export straight into the token build.
+            </p>
+          </AccordionPanel>
+        </AccordionItem>
+      </Accordion>
     </Tile>
   );
 }
@@ -258,26 +345,6 @@ function Loading() {
 function EdgeTiles() {
   return (
     <>
-      <Tile area="faq" title="Accordion" edge>
-        <Accordion defaultValue="cascade" size="small">
-          <AccordionItem value="cascade">
-            <AccordionTrigger>How do tokens cascade?</AccordionTrigger>
-            <AccordionPanel>
-              <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
-                Brand feeds color modes, and color modes feed components.
-              </p>
-            </AccordionPanel>
-          </AccordionItem>
-          <AccordionItem value="figma">
-            <AccordionTrigger>Does it sync with Figma?</AccordionTrigger>
-            <AccordionPanel>
-              <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
-                Variables export straight into the token build.
-              </p>
-            </AccordionPanel>
-          </AccordionItem>
-        </Accordion>
-      </Tile>
       <Tile area="build" title="Progress" edge>
         <div className="mosaic__row">
           <ProgressCircle value={72} size="small" aria-label="Token build progress" />
@@ -338,16 +405,25 @@ function EdgeTiles() {
         </div>
       </Tile>
 
-      <Block area="b1" tone="offset" edge />
-      <Block area="b2" tone="warning" edge />
-      <Block area="b3" tone="secondary" edge />
-      <Block area="b4" tone="subtle" edge />
-      <Block area="b5" tone="primary" edge />
-      <Block area="b6" tone="informative" edge />
-      <Block area="b7" tone="warning" edge />
-      <Block area="b8" tone="offset" edge />
-      <Block area="b9" tone="secondary" edge />
-      <Block area="b10" tone="subtle" edge />
+      <TypeSample area="type-content" family="content" font="Work Sans" edge />
+      <Tile area="b1" title="Avatar" edge centered>
+        <Avatar name="Katherine Johnson" size="medium" />
+      </Tile>
+      <Swatch area="b2" token="neutral-background-offset" name="Offset" edge />
+      <Swatch area="b3" token="status-error-content-default" name="Error" edge />
+      <Tile area="b4" title="Button" edge centered>
+        <Button label="Save" variant="secondary" fillStyle="hollow" size="small" />
+      </Tile>
+      <Swatch area="b5" token="status-informative-content-default" name="Informative" edge />
+      <Swatch area="b6" token="status-warning-content-default" name="Warning" shape="wide" edge />
+      <TypeSample area="b7" family="code" font="Source Code Pro" edge />
+      <Tile area="b8" title="Checkbox" edge centered>
+        <Checkbox label="Sync" value="sync" defaultChecked />
+      </Tile>
+      <Tile area="b9" title="Tag" edge centered>
+        <Tag label="New" status="success" />
+      </Tile>
+      <Swatch area="b10" token="accents-solid-primary-weak" name="Primary weak" edge />
     </>
   );
 }
@@ -365,10 +441,11 @@ export default function ComponentMosaic() {
       <Preferences />
       <Search />
       <Spacing />
-      <Loading />
       <Mode />
-      <Block area="m1" tone="warning" />
-      <Block area="m2" tone="secondary" />
+      <Faq />
+      <Swatch area="primary" token="accents-solid-primary" name="Primary" />
+      <Swatch area="m2" token="accents-solid-secondary" name="Secondary" />
+      <RadiusSample area="m1" />
       <EdgeTiles />
     </div>
   );
