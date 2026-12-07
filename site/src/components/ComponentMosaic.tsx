@@ -186,7 +186,7 @@ function TitleType() {
   return (
     <section className="mosaic__feature" aria-label="Title font on the primary accent">
       <p className="mosaic__feature-eyebrow sds-text--subtitle-small">Typography / Title</p>
-      <p className="mosaic__feature-glyph" aria-hidden="true">
+      <p className="mosaic__feature-glyph sds-text--title-huge" aria-hidden="true">
         Aa
       </p>
       <p className="mosaic__feature-copy sds-text--content-small">Manrope · 600</p>
@@ -352,7 +352,10 @@ function Appearance() {
   const [spacing, setSpacing] = useState(4);
   return (
     <Card title="Appearance" description="Applies to the theme preview only.">
-      <RadioGroup label="Color mode" defaultValue="system">
+      <RadioGroup
+        label={<span className="mosaic__group-label sds-text--subtitle-small">Color mode</span>}
+        defaultValue="system"
+      >
         <Radio label="Light" value="light" />
         <Radio label="Dark" value="dark" />
         <Radio label="Match system" value="system" />
@@ -450,10 +453,13 @@ function Install() {
 function TypeCard({ family, font }: { family: 'content' | 'code'; font: string }) {
   return (
     <Card title={font} description={tokenPath(`typography-font-family-${family}`)}>
-      <p className={`mosaic__glyph mosaic__glyph--${family}`} aria-hidden="true">
+      <p
+        className={`mosaic__glyph sds-text--title-huge mosaic__glyph--${family}`}
+        aria-hidden="true"
+      >
         Aa
       </p>
-      <p className={`mosaic__pangram mosaic__glyph--${family}`}>
+      <p className={`mosaic__pangram sds-text--content-large mosaic__glyph--${family}`}>
         Sphinx of black quartz, judge my vow.
       </p>
     </Card>

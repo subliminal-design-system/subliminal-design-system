@@ -118,7 +118,7 @@
   gap: 1.25rem;
   min-width: 0;
   padding: 1.5rem;
-  border: 1px solid var(--sds-neutral-stroke-default);
+  border: var(--sds-border-thickness-neutral-divider) solid var(--sds-neutral-stroke-default);
   border-radius: var(--sds-radius-cards-small);
   background: var(--sds-neutral-background-default);
 }
@@ -217,7 +217,8 @@
   min-width: 0;
 }
 
-.mosaic__list-label {
+.mosaic__list-label,
+.mosaic__group-label {
   color: var(--sds-neutral-content-primary);
 }
 
@@ -232,8 +233,8 @@
 
 .mosaic__chip {
   flex: none;
-  width: 2rem;
-  height: 2rem;
+  width: var(--sds-size-xsmall);
+  height: var(--sds-size-xsmall);
   border-radius: var(--sds-radius-xsmall);
 }
 
@@ -266,7 +267,7 @@
 }
 
 .mosaic__swatch--neutral-background-offset {
-  border: 1px solid var(--sds-neutral-stroke-default);
+  border: var(--sds-border-thickness-neutral-divider) solid var(--sds-neutral-stroke-default);
   background: var(--sds-neutral-background-offset);
 }
 
@@ -288,27 +289,19 @@
   margin: 0;
 }
 
-.mosaic__feature-glyph {
+/* Type samples take their size, weight, line height and tracking from sds-text--title-huge
+   (and the pangram from content-large); the content and code samples swap only the family. */
+.mosaic__feature-glyph,
+.mosaic__glyph,
+.mosaic__pangram {
   margin: 0;
-  font-family: var(--sds-typography-font-family-title);
-  font-size: 5rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
 }
 
 .mosaic__glyph {
-  margin: 0;
-  font-size: 4.5rem;
-  font-weight: 600;
-  line-height: 1;
   color: var(--sds-neutral-content-primary);
 }
 
 .mosaic__pangram {
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.4;
   color: var(--sds-neutral-content-secondary);
 }
 
@@ -327,10 +320,10 @@
 
 /* A corner drawn with each radius token. */
 .mosaic__radius {
-  width: 3.5rem;
-  height: 3.5rem;
-  border-top: 3px solid var(--sds-accents-solid-primary);
-  border-left: 3px solid var(--sds-accents-solid-primary);
+  width: var(--sds-size-medium);
+  height: var(--sds-size-medium);
+  border-top: var(--sds-border-thickness-interactive-primary) solid var(--sds-accents-solid-primary);
+  border-left: var(--sds-border-thickness-interactive-primary) solid var(--sds-accents-solid-primary);
 }
 
 .mosaic__radius--small {
