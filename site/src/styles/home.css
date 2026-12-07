@@ -28,20 +28,18 @@
 }
 
 /* ─── Mosaic ──────────────────────────────────────────────────────────────────
-   Composed like an abstract grid painting: tiles of very different sizes locked together on one
-   grid, with token tiles (colour swatches, type and radius samples) between them. Every tile names its place with a
-   `mosaic__area--*` class below (column / row lines).
-
-   The grid has 17 columns and is wider than most screens. The live tiles sit in columns 6–12 (needing 76rem of screen); the
-   edge tiles start lower and thin out toward both sides, where they're clipped. A gradient in the
-   page background colour covers each side, so the edges fade into the page on wide screens too. */
+   Nine stacks of cards in different widths: the middle three hold the live cards (the centre one
+   widest), and the three on each side start lower and run off the page. The middle three are
+   stretched to the tallest of them and their last cards grow to fill it, so they end on one line;
+   edge stacks keep their natural height. The mosaic is wider than most screens; a gradient in the
+   page background colour covers each side so the edges fade into the page. */
 
 .home-mosaic {
-  --mosaic-column: 9.5rem;
-  --mosaic-row: 5.5rem;
+  --mosaic-stack: 20rem;
+  --mosaic-stack-wide: 30.5rem;
   --mosaic-gap: 1rem;
-  /* Width of columns 6–12, the live tiles. The fade only covers what lies outside them. */
-  --mosaic-middle: calc(7 * var(--mosaic-column) + 6 * var(--mosaic-gap));
+  /* Width of the middle three stacks, the live cards. The fade only covers what lies outside. */
+  --mosaic-middle: calc(2 * var(--mosaic-stack) + var(--mosaic-stack-wide) + 2 * var(--mosaic-gap));
   --mosaic-fade: clamp(2rem, (100vw - var(--mosaic-middle)) / 2, 22rem);
 
   position: relative;
@@ -71,36 +69,99 @@
 
 .mosaic {
   display: grid;
-  grid-template-columns: repeat(17, var(--mosaic-column));
-  grid-auto-rows: minmax(var(--mosaic-row), auto);
+  grid-template-columns:
+    repeat(4, var(--mosaic-stack)) var(--mosaic-stack-wide)
+    repeat(4, var(--mosaic-stack));
   justify-content: center;
   gap: var(--mosaic-gap);
 }
 
-/* ─── Tiles ─── */
-
-.mosaic__tile {
+.mosaic__stack {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0.75rem;
+  gap: var(--mosaic-gap);
   min-width: 0;
-  padding: 1.25rem;
+}
+
+.mosaic__stack:not(.mosaic__edge) > :last-child {
+  flex: 1;
+}
+
+/* Edge stacks keep their natural height; only the middle three line up at the bottom. */
+.mosaic__edge {
+  align-self: start;
+}
+
+.mosaic__stack--depth-1 {
+  margin-top: 3rem;
+}
+
+.mosaic__stack--depth-2 {
+  margin-top: 6rem;
+}
+
+.mosaic__stack--depth-3 {
+  margin-top: 9rem;
+}
+
+.mosaic__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--mosaic-gap);
+}
+
+/* ─── Cards ─── */
+
+.mosaic__card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.5rem;
   border: 1px solid var(--sds-neutral-stroke-default);
   border-radius: var(--sds-radius-cards-small);
   background: var(--sds-neutral-background-default);
 }
 
-.mosaic__tile--centered {
-  align-items: center;
-  justify-content: center;
+.mosaic__card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
-.mosaic__tile > .sds-button {
-  align-self: stretch;
+.mosaic__card-title,
+.mosaic__card-description {
+  margin: 0;
 }
 
-/* A surface of its own (a notification): no tile around it, stretched to fill its cell. */
+.mosaic__card-title {
+  color: var(--sds-neutral-content-primary);
+}
+
+.mosaic__card-description {
+  color: var(--sds-neutral-content-tertiary);
+}
+
+.mosaic__card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* The footer sits at the bottom of a stretched card. */
+.mosaic__card-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.mosaic__card-footer > .sds-link {
+  align-self: flex-start;
+}
+
+/* A surface of its own (a notification): no card around it. */
 .mosaic__bare {
   display: flex;
   min-width: 0;
@@ -119,79 +180,61 @@
 
 .mosaic__row--between {
   justify-content: space-between;
-  width: 100%;
 }
 
-.mosaic__eyebrow {
-  margin: 0;
-  color: var(--sds-neutral-content-primary);
-}
-
+.mosaic__note,
 .mosaic__copy {
-  margin: 1rem 0 0;
+  margin: 0;
   color: var(--sds-neutral-content-secondary);
 }
 
-.mosaic__copy--flush {
-  margin: 0;
+.mosaic__note {
+  text-align: center;
 }
 
-/* A type sample on the primary accent: the one coloured card, kept to a 2×2 cell. */
-.mosaic__feature {
+/* ─── Lists ─── */
+
+.mosaic__list {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-width: 0;
-  padding: 1.25rem;
-  border-radius: var(--sds-radius-cards-small);
-  background: var(--sds-accents-solid-primary);
-  color: var(--sds-interactive-primary-filled-content-default);
+  gap: 0.75rem;
 }
 
-.mosaic__feature-eyebrow,
-.mosaic__feature-copy {
-  margin: 0;
+.mosaic__list--panel {
+  margin-top: 1rem;
 }
 
-.mosaic__feature-glyph {
-  margin: 0;
-  font-family: var(--sds-typography-font-family-title);
-  font-size: 5rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-/* ─── Token tiles ─── */
-
-.mosaic__tile--wide {
-  flex-direction: row;
+.mosaic__list-row {
+  display: flex;
   align-items: center;
+  gap: 0.75rem;
 }
 
-.mosaic__token {
+.mosaic__list-text {
   display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-  margin: 0;
-}
-
-.mosaic__token-name {
-  color: var(--sds-neutral-content-tertiary);
-}
-
-.mosaic__swatch {
   flex: 1;
-  min-height: 2rem;
-  border-radius: var(--sds-radius-xsmall);
+  flex-direction: column;
+  min-width: 0;
 }
 
-.mosaic__tile--wide > .mosaic__swatch {
+.mosaic__list-label {
+  color: var(--sds-neutral-content-primary);
+}
+
+.mosaic__list-detail {
+  overflow: hidden;
+  color: var(--sds-neutral-content-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Tokens ─── */
+
+.mosaic__chip {
   flex: none;
-  align-self: stretch;
-  width: 3.5rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--sds-radius-xsmall);
 }
 
 .mosaic__swatch--accents-solid-primary {
@@ -204,6 +247,10 @@
 
 .mosaic__swatch--accents-solid-secondary {
   background: var(--sds-accents-solid-secondary);
+}
+
+.mosaic__swatch--status-success-content-default {
+  background: var(--sds-status-success-content-default);
 }
 
 .mosaic__swatch--status-warning-content-default {
@@ -223,17 +270,46 @@
   background: var(--sds-neutral-background-offset);
 }
 
-.mosaic__glyph {
-  flex: 1;
+/* The title font on the primary accent: the one coloured card. */
+.mosaic__feature {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1.5rem;
+  border-radius: var(--sds-radius-cards-small);
+  background: var(--sds-accents-solid-primary);
+  color: var(--sds-interactive-primary-filled-content-default);
+}
+
+.mosaic__feature-eyebrow,
+.mosaic__feature-copy {
   margin: 0;
-  font-size: 3rem;
+}
+
+.mosaic__feature-glyph {
+  margin: 0;
+  font-family: var(--sds-typography-font-family-title);
+  font-size: 5rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.mosaic__glyph {
+  margin: 0;
+  font-size: 4.5rem;
   font-weight: 600;
   line-height: 1;
   color: var(--sds-neutral-content-primary);
 }
 
-.mosaic__glyph--title {
-  font-family: var(--sds-typography-font-family-title);
+.mosaic__pangram {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--sds-neutral-content-secondary);
 }
 
 .mosaic__glyph--content {
@@ -244,201 +320,95 @@
   font-family: var(--sds-typography-font-family-code);
 }
 
-/* A corner drawn with the radius token. */
+.mosaic__radii {
+  display: flex;
+  gap: 1rem;
+}
+
+/* A corner drawn with each radius token. */
 .mosaic__radius {
-  flex: none;
-  width: 3rem;
-  height: 3rem;
+  width: 3.5rem;
+  height: 3.5rem;
   border-top: 3px solid var(--sds-accents-solid-primary);
   border-left: 3px solid var(--sds-accents-solid-primary);
+}
+
+.mosaic__radius--small {
+  border-top-left-radius: var(--sds-radius-small);
+}
+
+.mosaic__radius--large {
+  border-top-left-radius: var(--sds-radius-large);
+}
+
+.mosaic__radius--cards {
   border-top-left-radius: var(--sds-radius-cards-small);
 }
 
-/* ─── Placement (column / row) ─── */
+/* ─── Usage chart ───
+   Bars share their column with a day label (about 1.5rem), so each height is that share of the
+   column, less the same share of the label. */
 
-.mosaic__area--published {
-  grid-column: 6 / span 2;
-  grid-row: 1;
+.mosaic__stat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--sds-neutral-content-primary);
 }
 
-.mosaic__area--sign-in {
-  grid-column: 6 / span 2;
-  grid-row: 2 / span 4;
+.mosaic__chart {
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+  height: 7rem;
 }
 
-.mosaic__area--rating {
-  grid-column: 6 / span 2;
-  grid-row: 6;
+.mosaic__bar-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
-.mosaic__area--accent {
-  grid-column: 9 / span 2;
-  grid-row: 1 / span 2;
+.mosaic__bar {
+  width: 100%;
+  border-radius: var(--sds-radius-xxsmall);
+  background: var(--sds-accents-solid-primary-weak);
 }
 
-.mosaic__area--layers {
-  grid-column: 8 / span 3;
-  grid-row: 3 / span 2;
+.mosaic__bar--100 {
+  background: var(--sds-accents-solid-primary);
 }
 
-.mosaic__area--range {
-  grid-column: 11 / span 2;
-  grid-row: 1 / span 2;
+.mosaic__bar-label {
+  color: var(--sds-neutral-content-tertiary);
 }
 
-.mosaic__area--team {
-  grid-column: 11 / span 2;
-  grid-row: 3;
+.mosaic__bar--30 {
+  height: calc(30% - 0.45rem);
 }
 
-.mosaic__area--preferences {
-  grid-column: 11 / span 2;
-  grid-row: 4 / span 3;
+.mosaic__bar--40 {
+  height: calc(40% - 0.6rem);
 }
 
-.mosaic__area--m2 {
-  grid-column: 6;
-  grid-row: 7 / span 2;
+.mosaic__bar--50 {
+  height: calc(50% - 0.75rem);
 }
 
-.mosaic__area--search {
-  grid-column: 7 / span 2;
-  grid-row: 7 / span 2;
+.mosaic__bar--60 {
+  height: calc(60% - 0.9rem);
 }
 
-.mosaic__area--spacing {
-  grid-column: 9 / span 2;
-  grid-row: 7;
+.mosaic__bar--70 {
+  height: calc(70% - 1.05rem);
 }
 
-.mosaic__area--m1 {
-  grid-column: 9 / span 2;
-  grid-row: 8;
-}
-
-.mosaic__area--mode {
-  grid-column: 11 / span 2;
-  grid-row: 7 / span 2;
-}
-
-.mosaic__area--b1 {
-  grid-column: 5;
-  grid-row: 2;
-}
-
-.mosaic__area--faq {
-  grid-column: 8 / span 3;
-  grid-row: 5 / span 2;
-}
-
-.mosaic__area--b2 {
-  grid-column: 3;
-  grid-row: 4 / span 2;
-}
-
-.mosaic__area--build {
-  grid-column: 4 / span 2;
-  grid-row: 5;
-}
-
-.mosaic__area--checklist {
-  grid-column: 2 / span 2;
-  grid-row: 6 / span 2;
-}
-
-.mosaic__area--pages {
-  grid-column: 4 / span 2;
-  grid-row: 6;
-}
-
-.mosaic__area--b3 {
-  grid-column: 4;
-  grid-row: 7 / span 2;
-}
-
-.mosaic__area--toggle {
-  grid-column: 5;
-  grid-row: 7;
-}
-
-.mosaic__area--b4 {
-  grid-column: 5;
-  grid-row: 8;
-}
-
-.mosaic__area--theme-name {
-  grid-column: 2 / span 2;
-  grid-row: 8;
-}
-
-.mosaic__area--b5 {
-  grid-column: 1;
-  grid-row: 5 / span 3;
-}
-
-.mosaic__area--b6 {
-  grid-column: 13 / span 2;
-  grid-row: 2;
-}
-
-.mosaic__area--brand {
-  grid-column: 13 / span 2;
-  grid-row: 3;
-}
-
-.mosaic__area--install {
-  grid-column: 13 / span 2;
-  grid-row: 4;
-}
-
-.mosaic__area--b7 {
-  grid-column: 15;
-  grid-row: 3 / span 2;
-}
-
-.mosaic__area--contrast {
-  grid-column: 13 / span 2;
-  grid-row: 5;
-}
-
-.mosaic__area--b8 {
-  grid-column: 15;
-  grid-row: 5;
-}
-
-.mosaic__area--docs {
-  grid-column: 16 / span 2;
-  grid-row: 4 / span 2;
-}
-
-.mosaic__area--notes {
-  grid-column: 13 / span 3;
-  grid-row: 6 / span 2;
-}
-
-.mosaic__area--b9 {
-  grid-column: 16;
-  grid-row: 6;
-}
-
-.mosaic__area--b10 {
-  grid-column: 17;
-  grid-row: 6 / span 2;
-}
-
-.mosaic__area--tags {
-  grid-column: 16;
-  grid-row: 7;
-}
-
-.mosaic__area--primary {
-  grid-column: 8;
-  grid-row: 1 / span 2;
-}
-
-.mosaic__area--type-content {
-  grid-column: 4 / span 2;
-  grid-row: 3 / span 2;
+.mosaic__bar--100 {
+  height: calc(100% - 1.5rem);
 }
 
 /* Below 76rem the live tiles no longer fit side by side, so the whole composition is scaled down

@@ -33,48 +33,78 @@ import {
 } from '@subliminal-ds/react';
 
 /**
- * The homepage mosaic, composed like an abstract grid painting: live SDS components in tiles of
- * very different sizes, locked together on one grid, with token tiles (colour swatches, type and
- * radius samples) in between.
- * Each tile's place on the grid comes from its `area` class in home.css (the site's CSP blocks
- * style="" attributes, so placement can't be inline).
+ * The homepage mosaic: realistic product cards built from live SDS components, set in stacks of
+ * different widths so the composition reads as a mosaic rather than a grid. Each card has a
+ * header (title and a one-line description), a body of believable data, and usually a footer
+ * action. The middle three stacks are balanced to about the same height, and their last cards
+ * stretch the few pixels left so they end on one line. Edge stacks keep their natural height.
  *
- * The grid is wider than the page. Tiles marked `edge` sit outside the middle and run off both
- * sides, where the page CSS fades them out; they're decoration, so they're hidden from assistive
- * tech, taken out of the tab order, and dropped on small screens.
+ * The mosaic is wider than the page. Stacks marked `edge` sit outside the middle three and run off
+ * both sides, where the page CSS fades them out; they're decoration, so they're hidden from
+ * assistive tech and taken out of the tab order. Below 76rem the whole mosaic is scaled down to a
+ * preview and made inert (see `useCompact`).
  *
- * Every component here is rendered on the server too, so none may set an inline `style`
- * (ProgressBar and Slider do, so they're left out).
+ * Every component here is rendered on the server too, so none may set an inline `style`: the
+ * site's CSP blocks style="" attributes (ProgressBar and Slider do, so they're left out).
  */
 
-interface TileProps {
-  area: string;
+// ─── Building blocks ─────────────────────────────────────────────────────────
+
+interface CardProps {
   title: string;
+  description?: string;
+  footer?: ReactNode;
+  children?: ReactNode;
+}
+
+function Card({ title, description, footer, children }: CardProps) {
+  return (
+    <section className="mosaic__card" aria-label={title}>
+      <header className="mosaic__card-header">
+        <h3 className="mosaic__card-title sds-text--subtitle-medium">{title}</h3>
+        {description && (
+          <p className="mosaic__card-description sds-text--content-small">{description}</p>
+        )}
+      </header>
+      {children && <div className="mosaic__card-body">{children}</div>}
+      {footer && <footer className="mosaic__card-footer">{footer}</footer>}
+    </section>
+  );
+}
+
+interface StackProps {
   edge?: boolean;
-  centered?: boolean;
-  /** Lay the tile's content out in a row. */
-  wide?: boolean;
+  /** How far the stack starts below the middle ones: 0 (middle) to 3 (outermost). */
+  depth?: number;
   children: ReactNode;
 }
 
-function Tile({ area, title, edge, centered, wide, children }: TileProps) {
-  const className = [
-    'mosaic__tile',
-    `mosaic__area--${area}`,
-    edge && 'mosaic__edge',
-    centered && 'mosaic__tile--centered',
-    wide && 'mosaic__tile--wide',
-  ]
-    .filter(Boolean)
-    .join(' ');
+function Stack({ edge, depth = 0, children }: StackProps) {
+  const className = `mosaic__stack mosaic__stack--depth-${depth}${edge ? ' mosaic__edge' : ''}`;
   return edge ? (
     <div className={className} aria-hidden="true" inert>
       {children}
     </div>
   ) : (
-    <section className={className} aria-label={title}>
+    <div className={className}>{children}</div>
+  );
+}
+
+/** Two cards side by side inside one stack. */
+function Pair({ children }: { children: ReactNode }) {
+  return <div className="mosaic__pair">{children}</div>;
+}
+
+/** A label/detail row, the way a settings or detail list shows it, with an optional end slot. */
+function Row({ label, detail, children }: { label: string; detail?: string; children?: ReactNode }) {
+  return (
+    <div className="mosaic__list-row">
+      <div className="mosaic__list-text">
+        <span className="mosaic__list-label sds-text--content-small">{label}</span>
+        {detail && <span className="mosaic__list-detail sds-text--content-xsmall">{detail}</span>}
+      </div>
       {children}
-    </section>
+    </div>
   );
 }
 
@@ -82,107 +112,28 @@ type SwatchToken =
   | 'accents-solid-primary'
   | 'accents-solid-primary-weak'
   | 'accents-solid-secondary'
+  | 'status-success-content-default'
   | 'status-warning-content-default'
   | 'status-error-content-default'
   | 'status-informative-content-default'
   | 'neutral-background-offset';
 
-interface SwatchProps {
-  area: string;
-  token: SwatchToken;
-  /** Short display name; the token's path is shown below it. */
-  name: string;
-  /** Tall cells stack the swatch over the label; wide cells put them side by side. */
-  shape?: 'tall' | 'wide';
-  edge?: boolean;
-}
-
 /** A token's path, the way Figma shows it: `status-warning-content-default` → "status / warning / …". */
 const tokenPath = (token: string) => token.split('-').join(' / ');
 
-/** A colour token: a swatch filled with it, and its name. */
-function Swatch({ area, token, name, shape = 'tall', edge }: SwatchProps) {
+function SwatchRow({ token, name }: { token: SwatchToken; name: string }) {
   return (
-    <Tile area={area} title={`${name} colour token`} edge={edge} wide={shape === 'wide'}>
-      <div className={`mosaic__swatch mosaic__swatch--${token}`} />
-      <p className="mosaic__token">
-        <span className="mosaic__eyebrow sds-text--subtitle-small">{name}</span>
-        <span className="mosaic__token-name sds-text--content-small">{tokenPath(token)}</span>
-      </p>
-    </Tile>
+    <Row label={name} detail={tokenPath(token)}>
+      <span className={`mosaic__chip mosaic__swatch--${token}`} />
+    </Row>
   );
 }
 
-interface TypeSampleProps {
-  area: string;
-  family: 'title' | 'content' | 'code';
-  font: string;
-  edge?: boolean;
-}
-
-/** A typography token: its font family set large, with the family's name. */
-function TypeSample({ area, family, font, edge }: TypeSampleProps) {
-  return (
-    <Tile area={area} title={`${family} font token`} edge={edge}>
-      <p className={`mosaic__glyph mosaic__glyph--${family}`} aria-hidden="true">
-        Aa
-      </p>
-      <p className="mosaic__token">
-        <span className="mosaic__eyebrow sds-text--subtitle-small">{font}</span>
-        <span className="mosaic__token-name sds-text--content-small">
-          {tokenPath(`typography-font-family-${family}`)}
-        </span>
-      </p>
-    </Tile>
-  );
-}
-
-/** A radius token: a corner drawn with it. */
-function RadiusSample({ area, edge }: { area: string; edge?: boolean }) {
-  return (
-    <Tile area={area} title="Radius token" edge={edge} wide>
-      <div className="mosaic__radius" />
-      <p className="mosaic__token">
-        <span className="mosaic__eyebrow sds-text--subtitle-small">Cards small</span>
-        <span className="mosaic__token-name sds-text--content-small">
-          {tokenPath('radius-cards-small')}
-        </span>
-      </p>
-    </Tile>
-  );
-}
-
-// ─── Middle tiles ────────────────────────────────────────────────────────────
-
-function Accent() {
-  return (
-    <section className="mosaic__feature mosaic__area--accent" aria-label="Title font on the primary accent">
-      <p className="mosaic__feature-eyebrow sds-text--subtitle-small">Typography / Title</p>
-      <p className="mosaic__feature-glyph" aria-hidden="true">
-        Aa
-      </p>
-      <p className="mosaic__feature-copy sds-text--content-small">
-        Manrope on the primary accent.
-      </p>
-    </section>
-  );
-}
-
-function SignIn() {
-  return (
-    <Tile area="sign-in" title="Sign-in form">
-      <p className="mosaic__eyebrow sds-text--subtitle-small">Welcome back</p>
-      <TextField label="Email" type="email" defaultValue="ada@subliminal.design" />
-      <PasswordField label="Password" defaultValue="tokens-all-the-way" />
-      <Checkbox label="Keep me signed in" value="remember" defaultChecked />
-      <Button label="Sign in" variant="primary" fillStyle="filled" size="medium" />
-    </Tile>
-  );
-}
+// ─── Middle cards ────────────────────────────────────────────────────────────
 
 function Published() {
   return (
-    <div className="mosaic__bare mosaic__area--published">
+    <div className="mosaic__bare">
       <Notification
         status="success"
         title="Theme published"
@@ -192,137 +143,237 @@ function Published() {
   );
 }
 
-function Range() {
+function CreateAccount() {
   return (
-    <Tile area="range" title="Button group and tags">
-      <ButtonGroup
-        aria-label="Date range"
-        size="small"
-        defaultValue={['week']}
-        items={[
-          { value: 'day', label: 'Day' },
-          { value: 'week', label: 'Week' },
-          { value: 'month', label: 'Month' },
-        ]}
+    <Card
+      title="Create your account"
+      description="Start a theme from the default tokens."
+      footer={
+        <>
+          <Button label="Create account" variant="primary" fillStyle="filled" size="medium" />
+          <p className="mosaic__note sds-text--content-small">
+            Already have one? <Link href="#">Sign in</Link>
+          </p>
+        </>
+      }
+    >
+      <TextField label="Name" defaultValue="Ada Lovelace" />
+      <TextField label="Email" type="email" defaultValue="ada@subliminal.design" />
+      <PasswordField label="Password" defaultValue="tokens-all-the-way" />
+      <Checkbox label="Email me release notes" value="release-notes" defaultChecked />
+    </Card>
+  );
+}
+
+function Feedback() {
+  return (
+    <Card
+      title="Rate this release"
+      description="v0.1.0 · Component token overrides"
+      footer={<Button label="Send feedback" variant="secondary" fillStyle="hollow" size="medium" />}
+    >
+      <RatingInput label="Your rating" defaultValue={4} />
+      <TextArea
+        label="What should we improve?"
+        defaultValue="Opacity overrides per component would be great."
       />
-      <div className="mosaic__row">
-        <Tag label="Tokens" status="primary" />
-        <Tag label="Stable" status="success" />
-        <Tag label="Beta" status="warning" fillStyle="hollow" />
-      </div>
-    </Tile>
+      <Checkbox label="You can contact me about this" value="contact" />
+    </Card>
   );
 }
 
-function Team() {
+function TitleType() {
   return (
-    <Tile area="team" title="Avatars and status" centered>
-      <div className="mosaic__row">
-        <StatusLight status="success" label="Online">
-          <Avatar name="Ada Lovelace" size="medium" />
-        </StatusLight>
-        <StatusLight status="warning" label="Away">
-          <Avatar name="Grace Hopper" size="medium" />
-        </StatusLight>
-        <StatusLight status="default" label="Offline">
-          <Avatar name="Alan Turing" size="medium" />
-        </StatusLight>
-      </div>
-    </Tile>
+    <section className="mosaic__feature" aria-label="Title font on the primary accent">
+      <p className="mosaic__feature-eyebrow sds-text--subtitle-small">Typography / Title</p>
+      <p className="mosaic__feature-glyph" aria-hidden="true">
+        Aa
+      </p>
+      <p className="mosaic__feature-copy sds-text--content-small">Manrope · 600</p>
+    </section>
   );
 }
 
-function Preferences() {
+function Palette() {
   return (
-    <Tile area="preferences" title="Toggles">
-      <p className="mosaic__eyebrow sds-text--subtitle-small">Preferences</p>
-      <Toggle label="Follow system mode" defaultChecked />
-      <Toggle label="Reduce motion" />
-      <Toggle label="High-contrast focus rings" defaultChecked />
-    </Tile>
+    <Card title="Brand palette" description="Midnight · light mode">
+      <SwatchRow token="accents-solid-primary" name="Primary" />
+      <SwatchRow token="accents-solid-secondary" name="Secondary" />
+      <SwatchRow token="status-warning-content-default" name="Warning" />
+    </Card>
   );
 }
+
+const LAYER_TOKENS: Record<string, { token: SwatchToken; name: string }[]> = {
+  brand: [
+    { token: 'accents-solid-primary', name: 'Indigo 600' },
+    { token: 'accents-solid-primary-weak', name: 'Indigo 100' },
+    { token: 'accents-solid-secondary', name: 'Steel 975' },
+    { token: 'status-warning-content-default', name: 'Amber 700' },
+  ],
+  mode: [
+    { token: 'status-success-content-default', name: 'Success content' },
+    { token: 'status-error-content-default', name: 'Error content' },
+    { token: 'neutral-background-offset', name: 'Background offset' },
+    { token: 'accents-solid-primary', name: 'Interactive primary' },
+  ],
+  component: [
+    { token: 'accents-solid-primary', name: 'Checkbox indicator' },
+    { token: 'status-informative-content-default', name: 'Link default' },
+    { token: 'accents-solid-secondary', name: 'Tooltip background' },
+    { token: 'accents-solid-primary-weak', name: 'Toggle track' },
+  ],
+};
 
 function Layers() {
   return (
-    <Tile area="layers" title="Tabs">
+    <Card title="Token layers" description="Each layer builds on the one before it.">
       <Tabs defaultValue="brand">
         <TabList aria-label="Token layers">
           <Tab value="brand">Brand</Tab>
           <Tab value="mode">Color mode</Tab>
           <Tab value="component">Component</Tab>
         </TabList>
-        <TabPanel value="brand">
-          <p className="mosaic__copy sds-text--content-small">
-            One palette per mode. Change a colour here and every state built on it follows.
-          </p>
-        </TabPanel>
-        <TabPanel value="mode">
-          <p className="mosaic__copy sds-text--content-small">
-            Intent tokens for light and dark, composed from Brand colours and opacities.
-          </p>
-        </TabPanel>
-        <TabPanel value="component">
-          <p className="mosaic__copy sds-text--content-small">
-            Optional overrides that restyle a single component without touching the palette.
-          </p>
-        </TabPanel>
+        {Object.entries(LAYER_TOKENS).map(([layer, rows]) => (
+          <TabPanel key={layer} value={layer}>
+            <div className="mosaic__list mosaic__list--panel">
+              {rows.map((row) => (
+                <SwatchRow key={row.name} token={row.token} name={row.name} />
+              ))}
+            </div>
+          </TabPanel>
+        ))}
       </Tabs>
-    </Tile>
+    </Card>
   );
 }
 
-function Rating() {
+/** Token reads per day, Mon–Sun, as a percentage of the week's peak (each has a bar class). */
+const USAGE = [40, 60, 50, 70, 100, 60, 30];
+
+function Usage() {
   return (
-    <Tile area="rating" title="Rating" centered>
-      <RatingInput label="Rate this theme" defaultValue={4} />
-    </Tile>
+    <Card
+      title="Token reads"
+      description="Lookups from apps using Midnight"
+      footer={<Link href="#">View full report</Link>}
+    >
+      <div className="mosaic__row mosaic__row--between">
+        <p className="mosaic__stat">
+          <span className="sds-text--title-medium">12,480</span>
+          <Tag label="+18%" status="success" />
+        </p>
+        <ButtonGroup
+          aria-label="Date range"
+          size="small"
+          defaultValue={['week']}
+          items={[
+            { value: 'day', label: 'Day' },
+            { value: 'week', label: 'Week' },
+            { value: 'month', label: 'Month' },
+          ]}
+        />
+      </div>
+      <div className="mosaic__chart" aria-hidden="true">
+        {USAGE.map((value, i) => (
+          <div key={i} className="mosaic__bar-column">
+            <span className={`mosaic__bar mosaic__bar--${value}`} />
+            <span className="mosaic__bar-label sds-text--content-xsmall">{'MTWTFSS'[i]}</span>
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }
 
-function Search() {
+function TokenSearch() {
   return (
-    <Tile area="search" title="Search and breadcrumbs">
+    <Card title="Find a token" description="Search 442 variables across every layer.">
       <Breadcrumbs
         items={[{ label: 'Themes', href: '#' }, { label: 'Midnight', href: '#' }, { label: 'Tokens' }]}
       />
-      <SearchField label="Search tokens" placeholder="e.g. primary-hover" />
-    </Tile>
-  );
-}
-
-function Spacing() {
-  const [value, setValue] = useState(4);
-  return (
-    <Tile area="spacing" title="Stepper" centered>
-      <div className="mosaic__row mosaic__row--between">
-        <span className="mosaic__eyebrow sds-text--subtitle-small">{value * 4}px grid</span>
-        <Stepper value={value} onChange={setValue} min={1} max={8} aria-label="Base spacing" />
+      <SearchField label="Search tokens" defaultValue="primary" />
+      <div className="mosaic__list">
+        <SwatchRow token="accents-solid-primary" name="Primary" />
+        <SwatchRow token="accents-solid-primary-weak" name="Primary weak" />
       </div>
-    </Tile>
+    </Card>
   );
 }
 
-function Mode() {
+const EDITORS = [
+  { name: 'Ada Lovelace', email: 'ada@subliminal.design', role: 'Owner', status: 'success' },
+  { name: 'Grace Hopper', email: 'grace@subliminal.design', role: 'Editor', status: 'warning' },
+  { name: 'Alan Turing', email: 'alan@subliminal.design', role: 'Viewer', status: 'default' },
+] as const;
+
+const STATUS_LABEL = { success: 'Online', warning: 'Away', default: 'Offline' } as const;
+
+function Team() {
   return (
-    <Tile area="mode" title="Radio group">
+    <Card
+      title="Theme editors"
+      description="People who can publish Midnight."
+      footer={<Button label="Invite editor" variant="secondary" fillStyle="hollow" size="medium" />}
+    >
+      <div className="mosaic__list">
+        {EDITORS.map((editor) => (
+          <div key={editor.name} className="mosaic__list-row">
+            <StatusLight status={editor.status} label={STATUS_LABEL[editor.status]}>
+              <Avatar name={editor.name} size="small" />
+            </StatusLight>
+            <div className="mosaic__list-text">
+              <span className="mosaic__list-label sds-text--content-small">{editor.name}</span>
+              <span className="mosaic__list-detail sds-text--content-xsmall">{editor.email}</span>
+            </div>
+            <Tag label={editor.role} status={editor.role === 'Owner' ? 'primary' : 'neutral'} />
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function Alerts() {
+  return (
+    <Card
+      title="Notifications"
+      description="Choose what you hear about."
+      footer={<Button label="Save preferences" variant="primary" fillStyle="filled" size="medium" />}
+    >
+      <Toggle label="Publish alerts" description="When a theme goes live." defaultChecked />
+      <Toggle label="Contrast warnings" description="When a pair drops below 4.5:1." defaultChecked />
+      <Toggle label="Weekly digest" description="Token reads and new releases." />
+    </Card>
+  );
+}
+
+function Appearance() {
+  const [spacing, setSpacing] = useState(4);
+  return (
+    <Card title="Appearance" description="Applies to the theme preview only.">
       <RadioGroup label="Color mode" defaultValue="system">
         <Radio label="Light" value="light" />
         <Radio label="Dark" value="dark" />
         <Radio label="Match system" value="system" />
       </RadioGroup>
-    </Tile>
+      <Row label="Base spacing" detail={`${spacing * 4}px grid`}>
+        <Stepper value={spacing} onChange={setSpacing} min={1} max={8} aria-label="Base spacing" />
+      </Row>
+    </Card>
   );
 }
 
+// ─── Edge cards (decorative, faded) ──────────────────────────────────────────
+
 function Faq() {
   return (
-    <Tile area="faq" title="Accordion">
+    <Card title="Questions" description="About tokens and theming.">
       <Accordion defaultValue="cascade" size="small">
         <AccordionItem value="cascade">
           <AccordionTrigger>How do tokens cascade?</AccordionTrigger>
           <AccordionPanel>
-            <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+            <p className="mosaic__copy sds-text--content-small">
               Brand feeds color modes, and color modes feed components.
             </p>
           </AccordionPanel>
@@ -330,107 +381,216 @@ function Faq() {
         <AccordionItem value="figma">
           <AccordionTrigger>Does it sync with Figma?</AccordionTrigger>
           <AccordionPanel>
-            <p className="mosaic__copy mosaic__copy--flush sds-text--content-small">
+            <p className="mosaic__copy sds-text--content-small">
               Variables export straight into the token build.
             </p>
           </AccordionPanel>
         </AccordionItem>
       </Accordion>
-    </Tile>
+    </Card>
   );
 }
 
-// ─── Edge tiles (decorative, faded) ──────────────────────────────────────────
-
-function EdgeTiles() {
+function Coverage() {
   return (
-    <>
-      <Tile area="build" title="Progress" edge>
-        <div className="mosaic__row">
-          <ProgressCircle value={72} size="small" aria-label="Token build progress" />
-          <p className="mosaic__eyebrow sds-text--subtitle-small">318 of 442 variables</p>
+    <Card title="Theme coverage" description="318 of 442 variables set.">
+      <div className="mosaic__row">
+        <ProgressCircle value={72} size="large" aria-label="Theme coverage" />
+        <div className="mosaic__list-text">
+          <span className="sds-text--title-small">72%</span>
+          <span className="mosaic__list-detail sds-text--content-xsmall">124 still on defaults</span>
         </div>
-      </Tile>
-      <Tile area="checklist" title="Checkboxes" edge>
-        <p className="mosaic__eyebrow sds-text--subtitle-small">Components to theme</p>
-        <Checkbox label="Buttons" value="buttons" defaultChecked />
-        <Checkbox label="Fields" value="fields" defaultChecked />
-        <Checkbox label="Navigation" value="navigation" />
-      </Tile>
-      <Tile area="pages" title="Pagination" edge centered>
-        <Pagination count={12} defaultValue={3} aria-label="Theme pages" />
-      </Tile>
-      <Tile area="theme-name" title="Text field" edge>
-        <TextField label="Theme name" defaultValue="Midnight" />
-      </Tile>
-      <Tile area="brand" title="Select" edge>
-        <SelectField
-          label="Brand theme"
-          defaultValue="midnight"
-          options={[
-            { value: 'midnight', label: 'Midnight' },
-            { value: 'daybreak', label: 'Daybreak' },
-          ]}
-        />
-      </Tile>
-      <Tile area="install" title="Code" edge>
-        <p className="mosaic__eyebrow sds-text--subtitle-small">Install</p>
-        <Code>npm i @subliminal-ds/react</Code>
-      </Tile>
-      <div className="mosaic__bare mosaic__area--contrast mosaic__edge" aria-hidden="true" inert>
-        <Notification
-          status="warning"
-          title="Contrast check"
-          description="Two hover states fall below 4.5:1."
-        />
       </div>
-      <Tile area="notes" title="Text area" edge>
-        <TextArea
-          label="Release notes"
-          defaultValue="Softer focus rings and a warmer neutral ramp."
-        />
-      </Tile>
-      <Tile area="docs" title="Links" edge>
-        <p className="mosaic__eyebrow sds-text--subtitle-small">Read the docs</p>
-        <Link href="#">Token architecture</Link>
-        <Link href="#">Theming with Figma</Link>
-      </Tile>
-      <Tile area="toggle" title="Toggle" edge centered>
-        <Toggle label="Dark mode" defaultChecked />
-      </Tile>
-      <Tile area="tags" title="Tags" edge centered>
-        <div className="mosaic__row">
-          <Tag label="MIT" status="neutral" fillStyle="hollow" />
-          <Tag label="v0.1" status="primary" />
-        </div>
-      </Tile>
-
-      <TypeSample area="type-content" family="content" font="Work Sans" edge />
-      <Tile area="b1" title="Avatar" edge centered>
-        <Avatar name="Katherine Johnson" size="medium" />
-      </Tile>
-      <Swatch area="b2" token="neutral-background-offset" name="Offset" edge />
-      <Swatch area="b3" token="status-error-content-default" name="Error" edge />
-      <Tile area="b4" title="Button" edge centered>
-        <Button label="Save" variant="secondary" fillStyle="hollow" size="small" />
-      </Tile>
-      <Swatch area="b5" token="status-informative-content-default" name="Informative" edge />
-      <Swatch area="b6" token="status-warning-content-default" name="Warning" shape="wide" edge />
-      <TypeSample area="b7" family="code" font="Source Code Pro" edge />
-      <Tile area="b8" title="Checkbox" edge centered>
-        <Checkbox label="Sync" value="sync" defaultChecked />
-      </Tile>
-      <Tile area="b9" title="Tag" edge centered>
-        <Tag label="New" status="success" />
-      </Tile>
-      <Swatch area="b10" token="accents-solid-primary-weak" name="Primary weak" edge />
-    </>
+      <Checkbox label="Buttons" description="All 24 states" value="buttons" defaultChecked />
+      <Checkbox label="Fields" description="18 of 20 states" value="fields" defaultChecked />
+      <Checkbox label="Navigation" description="Not started" value="navigation" />
+    </Card>
   );
 }
 
-/**
- * Below this width home.css scales the whole mosaic down to a preview. Keep the two in step.
- */
+const RELEASES = [
+  { version: '0.1.0', date: 'Dec 7', status: 'Latest' },
+  { version: '0.0.9', date: 'Nov 28', status: 'Stable' },
+  { version: '0.0.8', date: 'Nov 14', status: 'Stable' },
+  { version: '0.0.7', date: 'Oct 30', status: 'Retired' },
+];
+
+function Releases() {
+  return (
+    <Card
+      title="Releases"
+      description="@subliminal-ds/react on npm"
+      footer={<Pagination count={6} defaultValue={1} variant="compact" aria-label="Release pages" />}
+    >
+      {/* A list, not a Table: Table's cells render a Tooltip, which only renders on the server
+          once the portal fix in @subliminal-ds/react 0.1.0 is merged here. */}
+      <div className="mosaic__list">
+        {RELEASES.map((release) => (
+          <Row key={release.version} label={release.version} detail={release.date}>
+            <Tag
+              label={release.status}
+              status={release.status === 'Latest' ? 'success' : 'neutral'}
+              fillStyle={release.status === 'Retired' ? 'hollow' : 'filled'}
+            />
+          </Row>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function Install() {
+  return (
+    <Card title="Install" description="React 19 and up." footer={<Link href="#">Read the docs</Link>}>
+      <Code>npm i @subliminal-ds/react</Code>
+    </Card>
+  );
+}
+
+function TypeCard({ family, font }: { family: 'content' | 'code'; font: string }) {
+  return (
+    <Card title={font} description={tokenPath(`typography-font-family-${family}`)}>
+      <p className={`mosaic__glyph mosaic__glyph--${family}`} aria-hidden="true">
+        Aa
+      </p>
+      <p className={`mosaic__pangram mosaic__glyph--${family}`}>
+        Sphinx of black quartz, judge my vow.
+      </p>
+    </Card>
+  );
+}
+
+function StatusPalette() {
+  return (
+    <Card title="Status colors" description="Shared by every component.">
+      <SwatchRow token="status-success-content-default" name="Success" />
+      <SwatchRow token="status-warning-content-default" name="Warning" />
+      <SwatchRow token="status-error-content-default" name="Error" />
+      <SwatchRow token="status-informative-content-default" name="Informative" />
+    </Card>
+  );
+}
+
+function ThemeSettings() {
+  return (
+    <Card
+      title="Theme settings"
+      description="Name and base for this theme."
+      footer={<Button label="Save theme" variant="primary" fillStyle="filled" size="medium" />}
+    >
+      <TextField label="Theme name" defaultValue="Midnight" />
+      <SelectField
+        label="Start from"
+        defaultValue="sds"
+        options={[
+          { value: 'sds', label: 'SDS default' },
+          { value: 'daybreak', label: 'Daybreak' },
+        ]}
+      />
+      <Toggle label="Generate dark mode" defaultChecked />
+    </Card>
+  );
+}
+
+function Contrast() {
+  return (
+    <div className="mosaic__bare">
+      <Notification
+        status="warning"
+        title="Contrast check"
+        description="Two hover states fall below 4.5:1."
+      />
+    </div>
+  );
+}
+
+function ReleaseNotes() {
+  return (
+    <Card
+      title="Release notes"
+      description="Shown to everyone using Midnight."
+      footer={
+        <div className="mosaic__row">
+          <Button label="Publish" variant="primary" fillStyle="filled" size="small" />
+          <Button label="Save draft" variant="secondary" fillStyle="hollow" size="small" />
+        </div>
+      }
+    >
+      <TextArea
+        label="What changed"
+        defaultValue="Softer focus rings, a warmer neutral ramp and new hover states for links."
+      />
+    </Card>
+  );
+}
+
+function Radii() {
+  return (
+    <Card title="Corner radius" description="Small to cards, one scale.">
+      <div className="mosaic__radii">
+        <span className="mosaic__radius mosaic__radius--small" />
+        <span className="mosaic__radius mosaic__radius--large" />
+        <span className="mosaic__radius mosaic__radius--cards" />
+      </div>
+      <Row label="Small" detail="radius / small · 0.625rem" />
+      <Row label="Large" detail="radius / large · 1rem" />
+      <Row label="Cards small" detail="radius / cards / small · 1.5rem" />
+    </Card>
+  );
+}
+
+function FigmaSync() {
+  return (
+    <div className="mosaic__bare">
+      <Notification
+        status="informational"
+        title="Figma sync complete"
+        description="12 variables changed in Midnight."
+      />
+    </div>
+  );
+}
+
+const ACTIVITY = [
+  { name: 'Grace Hopper', action: 'changed Primary hover', time: '2m' },
+  { name: 'Ada Lovelace', action: 'published Midnight', time: '1h' },
+  { name: 'Alan Turing', action: 'added a dark mode', time: '3h' },
+  { name: 'Grace Hopper', action: 'renamed Steel 975', time: 'Yesterday' },
+];
+
+function Activity() {
+  return (
+    <Card title="Recent activity" description="Changes to Midnight this week.">
+      <div className="mosaic__list">
+        {ACTIVITY.map((item) => (
+          <div key={item.action} className="mosaic__list-row">
+            <Avatar name={item.name} size="small" />
+            <div className="mosaic__list-text">
+              <span className="mosaic__list-label sds-text--content-small">{item.name}</span>
+              <span className="mosaic__list-detail sds-text--content-xsmall">{item.action}</span>
+            </div>
+            <span className="mosaic__list-detail sds-text--content-xsmall">{item.time}</span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function Breakpoints() {
+  return (
+    <Card title="Breakpoints" description="Shared by layout and type scale.">
+      <Row label="Mobile" detail="Up to 40rem" />
+      <Row label="Tablet" detail="40rem to 64rem" />
+      <Row label="Desktop" detail="64rem to 90rem" />
+      <Row label="Wide" detail="90rem and up" />
+    </Card>
+  );
+}
+
+// ─── Mosaic ──────────────────────────────────────────────────────────────────
+
+/** Below this width home.css scales the whole mosaic down to a preview. Keep the two in step. */
 const COMPACT_QUERY = '(max-width: 76rem)';
 
 function subscribeCompact(onChange: () => void) {
@@ -449,27 +609,58 @@ function useCompact() {
 }
 
 export default function ComponentMosaic() {
-  // Scaled down, the tiles are too small to use and partly off-screen, so the mosaic becomes a
-  // picture: out of the tab order and hidden from assistive tech, like the edge tiles.
+  // Scaled down, the cards are too small to use and partly off-screen, so the mosaic becomes a
+  // picture: out of the tab order and hidden from assistive tech, like the edge stacks.
   const compact = useCompact();
   return (
     <div className="mosaic" inert={compact} aria-hidden={compact || undefined}>
-      <Published />
-      <SignIn />
-      <Rating />
-      <Accent />
-      <Layers />
-      <Range />
-      <Team />
-      <Preferences />
-      <Search />
-      <Spacing />
-      <Mode />
-      <Faq />
-      <Swatch area="primary" token="accents-solid-primary" name="Primary" />
-      <Swatch area="m2" token="accents-solid-secondary" name="Secondary" />
-      <RadiusSample area="m1" />
-      <EdgeTiles />
+      <Stack edge depth={3}>
+        <TypeCard family="content" font="Work Sans" />
+        <Radii />
+      </Stack>
+      <Stack edge depth={2}>
+        <Releases />
+        <StatusPalette />
+        <FigmaSync />
+      </Stack>
+      <Stack edge depth={1}>
+        <Faq />
+        <Coverage />
+        <TokenSearch />
+      </Stack>
+
+      <Stack>
+        <Published />
+        <CreateAccount />
+        <Feedback />
+      </Stack>
+      <Stack>
+        <Pair>
+          <TitleType />
+          <Palette />
+        </Pair>
+        <Usage />
+        <Layers />
+      </Stack>
+      <Stack>
+        <Team />
+        <Alerts />
+        <Appearance />
+      </Stack>
+
+      <Stack edge depth={1}>
+        <ThemeSettings />
+        <Contrast />
+        <Install />
+      </Stack>
+      <Stack edge depth={2}>
+        <ReleaseNotes />
+        <TypeCard family="code" font="Source Code Pro" />
+      </Stack>
+      <Stack edge depth={3}>
+        <Activity />
+        <Breakpoints />
+      </Stack>
     </div>
   );
 }
