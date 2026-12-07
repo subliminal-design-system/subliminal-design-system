@@ -16,7 +16,7 @@ The Subliminal Design System is pre-1.0. Only the latest release receives securi
 
 ## What's in scope
 
-- The published package (`subliminal-design-system`) and its `sds-build-tokens` command, which reads
+- The published package (`@subliminal-ds/react`) and its `sds-build-tokens` command, which reads
   a ZIP or folder of design tokens.
 - The documentation site at subliminaldesignsystem.com.
 

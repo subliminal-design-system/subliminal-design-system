@@ -70,6 +70,11 @@ reduced-motion handling.
 
 ### Changed
 
+#### Package name: `@subliminal-ds/react`
+- The package is published as `@subliminal-ds/react` instead of `subliminal-design-system`. Import
+  components from `@subliminal-ds/react` and the CSS from `@subliminal-ds/react/tokens.css`,
+  `/typography.css`, `/style.css` and `/fonts.css`. The `sds-build-tokens` command keeps its name.
+
 #### Storybook 11
 - `storybook` and every `@storybook/*` addon (a11y, docs, links, mcp, themes, vitest, react-vite) move
   to 11.0.2 together. Storybook's automigration check finds nothing to change; every story renders
