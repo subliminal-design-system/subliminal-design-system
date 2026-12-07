@@ -1,0 +1,86 @@
+name: Publish
+
+# Publishes @subliminal-ds/react to npm when a version tag such as v0.1.0 is pushed.
+#
+# Uses npm trusted publishing (OIDC): npm trusts this workflow file in this repository, so no npm
+# token is stored anywhere, and every version gets a provenance statement linking it to this run.
+# Set it up once on npmjs.com: package settings -> Trusted Publisher -> GitHub Actions, with
+# organization "subliminal-design-system", repository "subliminal-design-system", workflow
+# "publish.yml" and environment "npm". See RELEASING.md.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+# Never run two publishes at once, and never cancel one that has started.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Named in the npm trusted publisher settings. Add protection rules to it on GitHub (such as
+    # a required reviewer) to approve each publish by hand.
+    environment: npm
+    permissions:
+      contents: read
+      # Lets npm exchange this run's OIDC token for a short-lived publish credential.
+      id-token: write
+    defaults:
+      run:
+        working-directory: design-system
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Full history, so the next step can check the tag is on main.
+          fetch-depth: 0
+
+      # Only publish what has been through CI on main, and only the version the tag names.
+      - name: Check the tag
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version (expected v$version)"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME points at a commit that is not on main"
+            exit 1
+          fi
+
+      # Trusted publishing needs npm 11.5.1 or later, which Node 26 ships with.
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        working-directory: .
+        run: npm ci --legacy-peer-deps
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npx vitest run --project unit
+
+      # `prepublishOnly` builds the library first. A prerelease version such as 0.2.0-beta.1 goes
+      # to the `next` dist-tag, so `npm install @subliminal-ds/react` keeps getting the stable one.
+      - name: Publish
+        run: |
+          version=$(node -p "require('./package.json').version")
+          case "$version" in
+            *-*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          npm publish --provenance --access public --tag "$tag"
