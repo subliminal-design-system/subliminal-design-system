@@ -31,6 +31,7 @@ import {
   BRAND_COLLECTION,
   BREAKPOINT_COLLECTION,
   OPACITY_GROUP,
+  isComponentOpacity,
   readCollection,
   readTextStyles,
   segment,
@@ -97,7 +98,8 @@ export function buildScaleLayer(dir) {
   const weights = new Set();
 
   for (const { path, token } of brandFiles[0].tokens) {
-    if (token.$type === 'color' || path[0] === OPACITY_GROUP) continue; // the colour layer's job
+    // Colours and opacities, the Brand ones and a component's own, are the colour layer's job.
+    if (token.$type === 'color' || path[0] === OPACITY_GROUP || isComponentOpacity(path)) continue;
     const where = `${brandFiles[0].file} › ${path.join('/')}`;
     if (relayProblem(token)) {
       errors.push(`${where}: Relay couldn't read this value. Re-export.`);

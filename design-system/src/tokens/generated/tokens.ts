@@ -463,6 +463,9 @@ export const brandTokens = {
           "background-hover": "var(--sds-brand-component-sidebar-dark-inactive-background-hover)",
         },
       },
+      opacity: {
+        border: "var(--sds-brand-component-sidebar-opacity-border)",
+      },
     },
     table: {
       light: {
@@ -488,6 +491,12 @@ export const brandTokens = {
           background: "var(--sds-brand-component-table-dark-selected-background)",
           foreground: "var(--sds-brand-component-table-dark-selected-foreground)",
         },
+      },
+      opacity: {
+        "header-foreground": "var(--sds-brand-component-table-opacity-header-foreground)",
+        background: "var(--sds-brand-component-table-opacity-background)",
+        divider: "var(--sds-brand-component-table-opacity-divider)",
+        "header-sort-indicator-subtle": "var(--sds-brand-component-table-opacity-header-sort-indicator-subtle)",
       },
     },
   },
