@@ -87,4 +87,6 @@ Component docs, Storybook and the token pipeline are in the
 
 ## License
 
-MIT
+MIT © Subliminal Design System LLC. Includes Material Symbols icons by Google
+under the Apache License 2.0, listed in THIRD_PARTY_NOTICES.md. "Subliminal" and
+"Subliminal Design System" are trademarks of Subliminal Design System LLC.

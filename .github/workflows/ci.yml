@@ -91,7 +91,7 @@ jobs:
       # JSX runtime coming from the app instead of being bundled.
       - name: Check package contents
         run: |
-          for f in dist/index.js dist/index.d.ts dist/style.css dist/tokens.css dist/typography.css dist/fonts.css README.md LICENSE; do
+          for f in dist/index.js dist/index.d.ts dist/style.css dist/tokens.css dist/typography.css dist/fonts.css README.md LICENSE THIRD_PARTY_NOTICES.md; do
             test -f "$f" || { echo "::error::missing $f"; exit 1; }
           done
           head -c 20 dist/index.js | grep -q "use client" || { echo "::error::dist/index.js does not start with 'use client'"; exit 1; }
