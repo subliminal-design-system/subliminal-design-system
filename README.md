@@ -297,4 +297,12 @@ ComponentName.test.tsx     ← Vitest + Testing Library tests
 
 ## License
 
-See [LICENSE](LICENSE).
+The code in this repository and the `@subliminal-ds/react` package are released
+under the [MIT License](LICENSE), © Subliminal Design System LLC.
+
+The package includes Material Symbols icons by Google under the Apache License
+2.0. See [THIRD_PARTY_NOTICES.md](design-system/THIRD_PARTY_NOTICES.md).
+
+"Subliminal", "Subliminal Design System" and "Relay" are trademarks of
+Subliminal Design System LLC. The MIT License does not cover them. See
+[TRADEMARKS.md](TRADEMARKS.md).
